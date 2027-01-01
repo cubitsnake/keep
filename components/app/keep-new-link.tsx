@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 
+import BorderBeam from '@/components/app/border-beam';
 import { KEEP_NEW_TRIGGER_ID } from '@/components/app/keep-new-motion';
 import { Badge } from '@/components/ui/badge';
 import { KEEP_NEW_PATH } from '@/lib/keep-new';
@@ -53,7 +54,7 @@ export default function KeepNewLink() {
         aria-keyshortcuts="Alt+K"
         className="relative flex h-14 w-full max-w-xl cursor-pointer items-center justify-between gap-4 rounded-lg border-2 bg-card px-5 text-lg text-muted-foreground shadow-xl shadow-black/15 outline-none transition-[color,border-color,box-shadow,scale,translate] dark:shadow-black/60 duration-300 hover:border-ring hover:text-foreground hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-black/25 dark:hover:shadow-black/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 active:translate-y-0 active:scale-[.985] motion-reduce:transition-none"
       >
-        <span aria-hidden className="border-beam" />
+        <BorderBeam />
         <span className="truncate">Keep your bookmark!</span>
         <Badge aria-hidden variant="secondary" className="pointer-coarse:hidden">
           <kbd>Alt</kbd> + <kbd>K</kbd>

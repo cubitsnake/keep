@@ -65,7 +65,7 @@
 
   @keyframes border-beam {
     to {
-      offset-distance: 100%;
+      stroke-dashoffset: -100;
     }
   }
 
@@ -213,24 +213,6 @@
     .keep-type {
       @apply bg-clip-text bg-linear-[130deg,var(--foreground),var(--muted-foreground)] ml-2 pr-1 hidden sm:block uppercase;
       @apply after:block after:content-['KEEP'];
-    }
-  }
-
-  /* Two soft lights chasing each other around a 2px border. Goes inside the bordered element. */
-  .border-beam {
-    @apply pointer-events-none absolute -inset-0.5 rounded-[inherit] p-0.5 motion-reduce:hidden;
-    /* Keep only the padding ring, so the lights show on the border alone. */
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    &::before,
-    &::after {
-      /* In each theme, the token halfway between background and foreground. */
-      @apply absolute size-20 bg-linear-to-l from-muted-foreground to-transparent content-[''] dark:from-ring;
-      @apply animate-border-beam;
-      offset-path: rect(0 auto auto 0 round var(--radius-lg));
-    }
-    &::after {
-      /* Half a lap ahead. */
-      animation-delay: -3s;
     }
   }
 
