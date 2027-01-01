@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useRouter } from 'next/navigation';
 
 import KeepNewForm from "@/components/app/keep-new-form";
-import { growFromCard, shrinkToCard } from "@/components/app/keep-new-motion";
+import { growFromTrigger, shrinkToTrigger } from "@/components/app/keep-new-motion";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,7 +25,7 @@ export default function KeepNewDialog({ initialUrl }: { initialUrl?: string }) {
 
   const attachPopup = useCallback((element: HTMLDivElement) => {
     popup.current = element;
-    const stop = growFromCard(element);
+    const stop = growFromTrigger(element);
     return () => {
       popup.current = null;
       stop?.();
@@ -33,7 +33,7 @@ export default function KeepNewDialog({ initialUrl }: { initialUrl?: string }) {
   }, []);
 
   useLayoutEffect(() => {
-    if (!open && popup.current) shrinkToCard(popup.current);
+    if (!open && popup.current) shrinkToTrigger(popup.current);
   }, [open]);
 
   useEffect(() => {

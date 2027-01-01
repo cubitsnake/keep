@@ -1,38 +1,38 @@
-export const KEEP_NEW_CARD_ID = 'keep-new-card';
+export const KEEP_NEW_TRIGGER_ID = 'keep-new-trigger';
 
 const RETURN_MS = 340;
 
-// Where the blank card sits relative to the dialog, as a transform of the dialog.
-function cardTransform(popup: HTMLElement, card: HTMLElement) {
-  const from = card.getBoundingClientRect();
+// Where the trigger sits relative to the dialog, as a transform of the dialog.
+function triggerTransform(popup: HTMLElement, trigger: HTMLElement) {
+  const from = trigger.getBoundingClientRect();
   const to = popup.getBoundingClientRect();
   const x = from.left + from.width / 2 - (to.left + to.width / 2);
   const y = from.top + from.height / 2 - (to.top + to.height / 2);
-  const scaleX = card.offsetWidth / popup.offsetWidth;
-  const scaleY = card.offsetHeight / popup.offsetHeight;
-  return `translate(${x}px, ${y}px) rotate(-3deg) scale(${scaleX}, ${scaleY})`;
+  const scaleX = trigger.offsetWidth / popup.offsetWidth;
+  const scaleY = trigger.offsetHeight / popup.offsetHeight;
+  return `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})`;
 }
 
-// Without a card on the page, or with reduced motion, the dialog keeps its
+// Without a trigger on the page, or with reduced motion, the dialog keeps its
 // default fade.
-function findCard() {
+function findTrigger() {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return null;
-  return document.getElementById(KEEP_NEW_CARD_ID);
+  return document.getElementById(KEEP_NEW_TRIGGER_ID);
 }
 
-// Grows the dialog out of the card, then lets its contents surface one by one.
-export function growFromCard(popup: HTMLElement) {
-  const card = findCard();
-  if (!card) return;
+// Grows the dialog out of the trigger, then lets its contents surface one by one.
+export function growFromTrigger(popup: HTMLElement) {
+  const trigger = findTrigger();
+  if (!trigger) return;
 
   const contents = [...popup.children]
     .flatMap((child) => child instanceof HTMLFormElement ? [...child.children] : [child]);
 
   const animations = [
-    card.animate({ opacity: [0, 0] }, { duration: 1, fill: 'forwards' }),
+    trigger.animate({ opacity: [0, 0] }, { duration: 1, fill: 'forwards' }),
     popup.animate(
       [
-        { transform: cardTransform(popup, card), opacity: 1 },
+        { transform: triggerTransform(popup, trigger), opacity: 1 },
         { transform: 'none', opacity: 1 },
       ],
       { duration: 560, easing: 'cubic-bezier(.2, 1.2, .3, 1)' },
@@ -49,15 +49,15 @@ export function growFromCard(popup: HTMLElement) {
   return () => animations.forEach((animation) => animation.cancel());
 }
 
-// Tucks the dialog back into the card. Base UI waits for this before unmounting.
-export function shrinkToCard(popup: HTMLElement) {
-  const card = findCard();
-  if (!card) return;
+// Tucks the dialog back into the trigger. Base UI waits for this before unmounting.
+export function shrinkToTrigger(popup: HTMLElement) {
+  const trigger = findTrigger();
+  if (!trigger) return;
 
   // Read first: closing may interrupt the opening animation midway.
   const current = getComputedStyle(popup).transform;
   popup.getAnimations().forEach((animation) => animation.cancel());
-  const target = cardTransform(popup, card);
+  const target = triggerTransform(popup, trigger);
   const overlay = popup.parentElement?.querySelector('[data-slot="dialog-overlay"]');
   const options = { duration: RETURN_MS, fill: 'forwards' } as const;
 
@@ -73,5 +73,5 @@ export function shrinkToCard(popup: HTMLElement) {
     ],
     { ...options, easing: 'cubic-bezier(.5, 0, .2, 1)' },
   );
-  card.animate({ opacity: [0, 1] }, { duration: 80, delay: RETURN_MS - 80, fill: 'both' });
+  trigger.animate({ opacity: [0, 1] }, { duration: 80, delay: RETURN_MS - 80, fill: 'both' });
 }
