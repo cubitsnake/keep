@@ -11,6 +11,7 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
+import { cssUrl } from '@/lib/css-url';
 import {
   LucideLayoutDashboard,
   LucideArrowRight,
@@ -33,11 +34,6 @@ export const settings: Setting[] = [
     label: 'Account',
     icon: 'wallet-minimal',
     to: '/settings/account',
-  },
-  {
-    label: 'Security',
-    icon: 'shield-user',
-    to: '/settings/security',
   },
   {
     label: 'Import my bookmark',
@@ -63,7 +59,7 @@ export default function SettingsNav({
         <CardHeader>
           <div className="w-full flex items-center justify-start gap-3 truncate">
             <div className="flex-0">
-              <div className="avatar" style={{ backgroundImage: `url(${session?.user?.photo ?? '/pfimg.svg'})` }}></div>
+              <div className="avatar" style={{ backgroundImage: cssUrl(session?.user?.photo, '/pfimg.svg') }}></div>
             </div>
             <div className="flex flex-col truncate">
               <div className="text-base/4 font-medium text-muted-foreground truncate">

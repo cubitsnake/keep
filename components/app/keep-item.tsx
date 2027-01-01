@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { cssUrl } from "@/lib/css-url";
 import {
   Card,
   CardHeader,
@@ -128,7 +129,7 @@ export default function KeepItem({
     <Card className={`group gap-3 hover:bg-(--card)/50 transition-all duration-300 ease-in-out has-data-popup-open:blur-xs has-data-popup-open:duration-150 ${each === undefined && 'h-full'} ${isDeleted && 'opacity-25 grayscale pointer-events-none'}`}>
       <CardHeader className="pt-0">
         <div className="relative aspect-video overflow-hidden rounded-md flex flex-col justify-center items-center bg-zinc-200 dark:bg-zinc-950">
-          <div className={`absolute top-0 right-0 bottom-0 left-0 bg-no-repeat bg-cover bg-center transition-transform ease-in-out duration-250 group-hover:scale-125`} style={{ backgroundImage: `url(${keep?.image ?? ''})` }}></div>
+          <div className={`absolute top-0 right-0 bottom-0 left-0 bg-no-repeat bg-cover bg-center transition-transform ease-in-out duration-250 group-hover:scale-125`} style={{ backgroundImage: cssUrl(keep?.image) }}></div>
           <LucideImageOff className="text-muted-foreground/25" />
         </div>
       </CardHeader>
@@ -154,7 +155,7 @@ export default function KeepItem({
         <CardDescription className="overflow-hidden">
           <div className="flex justify-start items-center gap-2">
             <div className="flex-none relative size-5 overflow-hidden flex flex-col justify-center items-center">
-              <div className={`absolute top-0 right-0 bottom-0 left-0 bg-no-repeat bg-cover bg-center`} style={{ backgroundImage: `url(https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=${encodeURIComponent(keep?.url ?? '')})` }}></div>
+              <div className={`absolute top-0 right-0 bottom-0 left-0 bg-no-repeat bg-cover bg-center`} style={{ backgroundImage: cssUrl(`https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=${encodeURIComponent(keep?.url ?? '')}`) }}></div>
               <LucideEarth size={20} className="opacity-0" />
             </div>
             <div className="flex-1 min-w-0">
@@ -188,7 +189,7 @@ export default function KeepItem({
       </CardFooter>
       <CardFooter>
         <div className="w-full flex items-center justify-start gap-3 truncate">
-          <div className="avatar" style={{ backgroundImage: `url(${keep?.user?.photo ?? '/pfimg.svg'})` }}></div>
+          <div className="avatar" style={{ backgroundImage: cssUrl(keep?.user?.photo, '/pfimg.svg') }}></div>
           <div className="flex flex-col gap-1 truncate w-full">
             <div className="text-sm/3 font-medium text-zinc-600 dark:text-zinc-400 flex gap-2 items-center">
               {keep?.user?.username ? (

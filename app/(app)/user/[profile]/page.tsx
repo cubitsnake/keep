@@ -9,6 +9,7 @@ import {
 import { auth } from "@/auth";
 import { SessionProvider } from "next-auth/react";
 import { prisma } from '@/prisma';
+import { cssUrl } from '@/lib/css-url';
 import { normalizePage, normalizeQuery } from '@/lib/pagination';
 
 export default async function Profile(props: {
@@ -46,7 +47,7 @@ export default async function Profile(props: {
     <>
       <div className="border-b bg-linear-[130deg,var(--accent),var(--primary-foreground),var(--accent)]">
         <div className="relative m-auto -mb-10 size-28">
-          <div className="absolute z-11 -top-8 overflow-hidden size-full rounded-full bg-muted flex justify-center items-center bg-center bg-cover bg-no-repeat" style={{ backgroundImage: `url(${userinfo?.photo ?? '/pfimg.svg'})` }}></div>
+          <div className="absolute z-11 -top-8 overflow-hidden size-full rounded-full bg-muted flex justify-center items-center bg-center bg-cover bg-no-repeat" style={{ backgroundImage: cssUrl(userinfo?.photo, '/pfimg.svg') }}></div>
         </div>
         <div className="section text-center">
           <div className="my-5 text-4xl">

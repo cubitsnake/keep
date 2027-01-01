@@ -26,7 +26,6 @@ import {
 import {
   LucideLoader2,
   LucideSquareUser,
-  LucideSquareDashed,
   LucideWalletMinimal,
 } from "lucide-react";
 
@@ -55,7 +54,7 @@ const FormSchema = z.object({
 export default function SettingsAccount() {
   const [host, setHost] = useState('');
   const router = useRouter();
-  const { data: session, update } = useSession();
+  const { update } = useSession();
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -72,7 +71,6 @@ export default function SettingsAccount() {
   });
 
   const [toSubmit, setToSubmit] = useState(false);
-  const [toRemove, setToRemove] = useState(false);
   const [toDelete, setToDelete] = useState(false);
   const [profileUrl, setProfileUrl] = useState('');
   const [openDialog, setOpenDialog] = useState(false);
@@ -97,50 +95,19 @@ export default function SettingsAccount() {
       const result = await res.json();
       if (res.ok) {
         toast.success(result.message);
-        await update({
-          ...session,
-          user: await fetch('/api/user/me').then(res => res.json()),
-        });
+        // Any payload makes Auth.js reload the user from the database.
+        await update({});
         router.refresh();
       } else {
-        form.resetField('username');
-        toast.error("Failed to updated username.", {
+        toast.error("Failed to update username.", {
           description: `[${res.status}][${res.statusText}] ${result.error}`,
         });
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error("Failed to update username.");
     }
     setToSubmit(false);
-  };
-
-  const onRemove = async () => {
-    setToRemove(true);
-    try {
-      const res = await fetch('/api/user/me/remove-username', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({}),
-      });
-      const result = await res.json();
-      if (res.ok) {
-        toast.success(result.message);
-        await update({
-          ...session,
-          user: await fetch('/api/user/me').then(res => res.json()),
-        });
-        router.refresh();
-      } else {
-        toast.error("Failed to remove username.", {
-          description: `[${res.status}][${res.statusText}] ${result.error}`,
-        });
-      }
-    } catch (error) {
-      console.log(error);
-    }
-    setToRemove(false);
   };
 
   const onDelete = async () => {
@@ -165,7 +132,8 @@ export default function SettingsAccount() {
         });
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error("Failed to delete account.");
     }
     setToDelete(false);
   };
@@ -215,29 +183,13 @@ export default function SettingsAccount() {
             />
             <Button 
               type="submit"
-              disabled={toSubmit || toRemove || toDelete}
+              disabled={form.formState.isLoading || toSubmit || toDelete}
             >
               {!toSubmit 
                 ? <><LucideSquareUser /> Update username</>
                 : <><LucideLoader2 className="animate-spin" /> Processing...</>
               }
             </Button>
-            {(session?.user?.username && false) && 
-              <>
-                <span className="mx-4">or</span>
-                <Button 
-                  type="button"
-                  variant="destructive"
-                  disabled={toSubmit || toRemove || toDelete}
-                  onClick={onRemove}
-                >
-                  {!toRemove 
-                    ? <><LucideSquareDashed /> Remove username</>
-                    : <><LucideLoader2 className="animate-spin" /> Processing...</>
-                  }
-                </Button>
-              </>
-            }
           </form>
         </Form>
       </div>
@@ -258,7 +210,7 @@ export default function SettingsAccount() {
 
           <Dialog open={openDialog} onOpenChange={setOpenDialog}>
             <DialogTrigger
-              disabled={toSubmit || toRemove || toDelete}
+              disabled={toSubmit || toDelete}
               render={
                 <Button
                   type="button"
@@ -289,7 +241,7 @@ export default function SettingsAccount() {
                 <Button 
                   type="button"
                   className="w-full"
-                  disabled={toSubmit || toRemove || toDelete || checkAgain !== 'DELETE'}
+                  disabled={toSubmit || toDelete || checkAgain !== 'DELETE'}
                   onClick={onDelete}
                 >
                   {!toDelete 
