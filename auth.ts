@@ -7,10 +7,10 @@ import type { Provider } from "next-auth/providers"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { prisma } from "@/prisma"
 import type { PrismaClient as PrismaClientModule } from "@/prisma/client/client"
-import { sendEmailChangedNotice } from "@/lib/email-notice"
+import { sendAccountConnectedNotice, sendEmailChangedNotice } from "@/lib/email-notice"
 import { EMAIL_SYNC_COOKIE, updateEmailFromGoogle } from "@/lib/email-sync"
 import { toSessionUser } from "@/lib/session-user"
-import { callbackProvider, signInStatusPath, withSessionProvider } from "@/lib/sign-in-methods"
+import { SOCIAL_PROVIDERS, callbackProvider, signInStatusPath, withSessionProvider } from "@/lib/sign-in-methods"
 import {
   OTP_MAX_AGE_SECONDS,
   generateOtp,
@@ -130,46 +130,59 @@ async function finishEmailSync(account?: Account | null, profile?: Profile) {
   return signInStatusPath(status)
 }
 
-const nextAuth = NextAuth((request) => ({
-  debug: false,
-  adapter: withSessionProvider(
-    withOtpGuard(PrismaAdapter(prisma as PrismaClientModule), prisma.verificationToken),
-    callbackProvider(request?.nextUrl.pathname),
-  ),
-  session: { strategy: "database" },
-  providers,
-  events: {
-    // The profile starts out with what the provider knows about the user.
-    async createUser({ user }) {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { nick: user.name ?? null, photo: user.image ?? null },
-      })
+const nextAuth = NextAuth((request) => {
+  // This function runs once per request, so this describes the current sign-in.
+  let isSigningUp = false
+
+  return {
+    debug: false,
+    adapter: withSessionProvider(
+      withOtpGuard(PrismaAdapter(prisma as PrismaClientModule), prisma.verificationToken),
+      callbackProvider(request?.nextUrl.pathname),
+    ),
+    session: { strategy: "database" },
+    providers,
+    events: {
+      // The profile starts out with what the provider knows about the user.
+      async createUser({ user }) {
+        isSigningUp = true
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { nick: user.name ?? null, photo: user.image ?? null },
+        })
+      },
+      linkAccount({ user, account }) {
+        // Signing up with a provider also links it, which is no news to anyone.
+        const email = user.email
+        if (isSigningUp || !email) return
+        const provider = SOCIAL_PROVIDERS.find(({ id }) => id === account.provider)?.name ?? account.provider
+        after(() => sendAccountConnectedNotice({ to: email, provider }).catch(console.error))
+      },
     },
-  },
-  callbacks: {
-    async signIn({ account, profile }) {
-      return (await finishEmailSync(account, profile)) ?? true
+    callbacks: {
+      async signIn({ account, profile }) {
+        return (await finishEmailSync(account, profile)) ?? true
+      },
+      // `session` and `user` are whole database rows, including the session token.
+      // Build the result from scratch so that only approved fields reach a client.
+      session({ session, user }) {
+        const { provider } = session as { provider?: string | null }
+        return { user: toSessionUser(user), expires: session.expires, provider }
+      },
     },
-    // `session` and `user` are whole database rows, including the session token.
-    // Build the result from scratch so that only approved fields reach a client.
-    session({ session, user }) {
-      const { provider } = session as { provider?: string | null }
-      return { user: toSessionUser(user), expires: session.expires, provider }
+    theme: {
+      colorScheme: 'dark',
+      logo: 'https://authjs.dev/img/logo-sm.png',
     },
-  },
-  theme: {
-    colorScheme: 'dark',
-    logo: 'https://authjs.dev/img/logo-sm.png',
-  },
-  pages: {
-    signIn: '/auth/signin',
-    // signOut: '/auth/signout',
-    error: '/auth/error',
-    verifyRequest: '/auth/verify-request',
-    // newUser: '/auth/signup',
-  },
-}))
+    pages: {
+      signIn: '/auth/signin',
+      // signOut: '/auth/signout',
+      error: '/auth/error',
+      verifyRequest: '/auth/verify-request',
+      // newUser: '/auth/signup',
+    },
+  }
+})
 
 export const { handlers, signIn, signOut } = nextAuth
 
