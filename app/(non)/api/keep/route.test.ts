@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
   create: vi.fn(),
+  update: vi.fn(),
   remove: vi.fn(),
 }));
 
@@ -12,12 +13,13 @@ vi.mock('@/prisma', () => ({
   prisma: {
     keep: {
       create: mocks.create,
+      update: mocks.update,
       delete: mocks.remove,
     },
   },
 }));
 
-import { DELETE, POST } from './route';
+import { DELETE, POST, PUT } from './route';
 
 function request(method: string, body: unknown) {
   return new NextRequest('http://localhost/api/keep', {
@@ -31,6 +33,7 @@ describe('/api/keep', () => {
   beforeEach(() => {
     mocks.auth.mockResolvedValue({ user: { id: 'user-1', role: 'member' } });
     mocks.create.mockResolvedValue({});
+    mocks.update.mockResolvedValue({});
     mocks.remove.mockResolvedValue({});
   });
 
@@ -76,6 +79,56 @@ describe('/api/keep', () => {
     expect(response.status).toBe(201);
     expect(mocks.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ userId: 'user-1' }),
+    });
+  });
+
+  describe('PUT', () => {
+    const fields = {
+      title: 'Edited',
+      description: '',
+      url: 'https://example.com/edited',
+      image: '',
+    };
+
+    it('rejects unauthenticated edits', async () => {
+      mocks.auth.mockResolvedValue(null);
+
+      const response = await PUT(request('PUT', { id: 42, ...fields }));
+
+      expect(response.status).toBe(401);
+      expect(mocks.update).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['an unsafe URL', { id: 42, ...fields, url: 'javascript:alert(1)' }],
+      ['a mass-assignment field', { id: 42, ...fields, userId: 'user-2' }],
+      ['a missing ID', fields],
+      ['an omitted field', { id: 42, title: 'Edited', url: fields.url }],
+    ])('rejects %s', async (_, body) => {
+      const response = await PUT(request('PUT', body));
+
+      expect(response.status).toBe(400);
+      expect(mocks.update).not.toHaveBeenCalled();
+    });
+
+    it.each(['member', 'admin'])('scopes edits by a %s to their own bookmarks', async (role) => {
+      mocks.auth.mockResolvedValue({ user: { id: 'user-1', role } });
+
+      const response = await PUT(request('PUT', { id: 42, ...fields }));
+
+      expect(response.status).toBe(200);
+      expect(mocks.update).toHaveBeenCalledWith({
+        where: { id: 42, userId: 'user-1' },
+        data: fields,
+      });
+    });
+
+    it('returns 404 when no owned bookmark matches', async () => {
+      mocks.update.mockRejectedValue({ code: 'P2025' });
+
+      const response = await PUT(request('PUT', { id: 42, ...fields }));
+
+      expect(response.status).toBe(404);
     });
   });
 
