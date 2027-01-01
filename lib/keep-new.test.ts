@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isKeepNewCallback, sharedUrl, signInPath } from './keep-new';
+import { TRIGGER_SIGN_IN_PATH, isKeepNewCallback, sharedUrl, signInPath } from './keep-new';
 
 describe('sharedUrl', () => {
   it.each([
@@ -29,9 +29,9 @@ describe('signInPath', () => {
 });
 
 describe('isKeepNewCallback', () => {
-  it('recognizes where signInPath returns to', () => {
-    for (const url of ['', 'https://example.com/?a=1']) {
-      const callback = new URL(signInPath(url), 'http://localhost').searchParams.get('callbackUrl');
+  it('recognizes where the sign-in paths return to', () => {
+    for (const path of [TRIGGER_SIGN_IN_PATH, signInPath(''), signInPath('https://example.com/?a=1')]) {
+      const callback = new URL(path, 'http://localhost').searchParams.get('callbackUrl');
       expect(isKeepNewCallback(callback)).toBe(true);
     }
   });

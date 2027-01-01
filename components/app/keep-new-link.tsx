@@ -6,15 +6,25 @@ import Link from 'next/link';
 import BorderBeam from '@/components/app/border-beam';
 import { KEEP_NEW_TRIGGER_ID } from '@/components/app/keep-new-motion';
 import { Badge } from '@/components/ui/badge';
-import { KEEP_NEW_PATH, signInPath } from '@/lib/keep-new';
+import { KEEP_NEW_PARAM, KEEP_NEW_PATH, TRIGGER_SIGN_IN_PATH } from '@/lib/keep-new';
 
 // The ribbon from the logo, 20 by 26.
 const BOOKMARK = 'M3 0h14a3 3 0 0 1 3 3v23l-10-5-10 5V3a3 3 0 0 1 3-3z';
 
 // Looks like a field, but grows into the form, in a dialog over this page.
-// Signed-out visitors go straight to sign-in, which returns to the form.
+// Signed-out visitors go straight to sign-in, and the form opens on their return.
 export default function KeepNewLink({ signedIn }: { signedIn: boolean }) {
   const link = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(KEEP_NEW_PARAM)) return;
+    // Dropped first, so that closing the form or reloading does not reopen it.
+    url.searchParams.delete(KEEP_NEW_PARAM);
+    window.history.replaceState(null, '', url);
+    link.current?.click();
+  }, [signedIn]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -48,7 +58,7 @@ export default function KeepNewLink({ signedIn }: { signedIn: boolean }) {
       <Link
         ref={link}
         id={KEEP_NEW_TRIGGER_ID}
-        href={signedIn ? KEEP_NEW_PATH : signInPath('')}
+        href={signedIn ? KEEP_NEW_PATH : TRIGGER_SIGN_IN_PATH}
         // Fetched ahead so the dialog starts growing the moment it is clicked.
         prefetch={signedIn ? true : null}
         scroll={!signedIn}
