@@ -36,12 +36,12 @@ export const settings: Setting[] = [
     to: '/settings/account',
   },
   {
-    label: 'Import my bookmark',
+    label: 'Import bookmarks',
     icon: 'corner-right-down',
     to: '/settings/import',
   },
   {
-    label: 'Export my bookmark',
+    label: 'Export bookmarks',
     icon: 'corner-up-right',
     to: '/settings/export',
   },

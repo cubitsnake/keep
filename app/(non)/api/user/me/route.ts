@@ -14,13 +14,13 @@ export async function DELETE() {
       },
     });
     return NextResponse.json(
-      { message: 'Deleted account successfully.' },
+      { message: 'Account deleted.' },
       { status: 200 }
     );
   } catch (error) {
     console.error(error);
     return NextResponse.json(
-      { error: 'Unable to delete the account.' },
+      { error: 'Something went wrong. Please try again.' },
       { status: 500 }
     );
   }

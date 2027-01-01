@@ -38,13 +38,13 @@ export default function SettingsDeleteAccount() {
         onOpenChange(false);
         signOut();
       } else {
-        toast.error("Failed to delete account.", {
-          description: `[${res.status}][${res.statusText}] ${result.error}`,
+        toast.error("Couldn't delete your account.", {
+          description: result.error,
         });
       }
     } catch (error) {
       console.error(error);
-      toast.error("Failed to delete account.");
+      toast.error("Couldn't delete your account.");
     }
     setIsDeleting(false);
   };
@@ -52,7 +52,7 @@ export default function SettingsDeleteAccount() {
   return (
     <div className="w-2/3 space-y-6">
       <p className="text-muted-foreground text-sm">
-        If you delete your account, all bookmarks you have created will be automatically deleted.
+        All of your bookmarks will be deleted along with your account.
       </p>
 
       <Dialog open={openDialog} onOpenChange={onOpenChange}>
@@ -66,8 +66,8 @@ export default function SettingsDeleteAccount() {
           }
         >
           {!isDeleting
-            ? <><LucideWalletMinimal /> Delete your account</>
-            : <><LucideLoader2 className="animate-spin" /> Processing...</>
+            ? <><LucideWalletMinimal /> Delete account</>
+            : <><LucideLoader2 className="animate-spin" /> Deleting...</>
           }
         </DialogTrigger>
         <DialogContent className="sm:max-w-[450px]">
@@ -75,7 +75,7 @@ export default function SettingsDeleteAccount() {
             <DialogTitle>Delete account</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete your account?<br />
-              This can not be undone.
+              This can&apos;t be undone.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -96,8 +96,8 @@ export default function SettingsDeleteAccount() {
               onClick={onDelete}
             >
               {!isDeleting
-                ? <><LucideWalletMinimal /> I want to delete my account</>
-                : <><LucideLoader2 className="animate-spin" /> Processing...</>
+                ? <><LucideWalletMinimal /> Delete my account</>
+                : <><LucideLoader2 className="animate-spin" /> Deleting...</>
               }
             </Button>
           </DialogFooter>

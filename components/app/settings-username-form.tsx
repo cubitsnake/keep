@@ -55,13 +55,13 @@ export default function SettingsUsernameForm({ username }: { username: string })
       } else if (res.status === 409) {
         form.setError('username', { message: result.error });
       } else {
-        toast.error("Failed to update username.", {
-          description: `[${res.status}][${res.statusText}] ${result.error}`,
+        toast.error("Couldn't update your username.", {
+          description: result.error,
         });
       }
     } catch (error) {
       console.error(error);
-      toast.error("Failed to update username.");
+      toast.error("Couldn't update your username.");
     }
   };
 
@@ -78,13 +78,12 @@ export default function SettingsUsernameForm({ username }: { username: string })
                 <Input placeholder="" {...field} />
               </FormControl>
               <FormDescription>
-                This is the address of your public profile.
-                Use <b>3</b> to <b>20</b> letters, numbers or hyphens,
-                and do not start with a hyphen.
-                Leave it empty to remove your public profile address. <br />
+                Your username is part of your public profile address.
+                Use 3 to 20 letters, numbers, or hyphens, and don&apos;t start with a hyphen.
+                Leave it empty to remove your public profile. <br />
                 {typed &&
                   <>
-                    Your public profile address will look like this: {" "}
+                    Your profile address: {" "}
                     <span className="text-green-600 dark:text-green-400">
                       {host || 'domain'}/user/{typed.trim()}
                     </span>
@@ -98,7 +97,7 @@ export default function SettingsUsernameForm({ username }: { username: string })
         <Button type="submit" disabled={isSubmitting}>
           {!isSubmitting
             ? <><LucideSquareUser /> Update username</>
-            : <><LucideLoader2 className="animate-spin" /> Processing...</>
+            : <><LucideLoader2 className="animate-spin" /> Saving...</>
           }
         </Button>
       </form>

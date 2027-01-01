@@ -55,9 +55,9 @@ describe('settings forms', () => {
 
   async function confirmDeletion() {
     await render(<SettingsDeleteAccount />);
-    await click('Delete your account');
+    await click('Delete account');
     await type('#checkAgain', 'DELETE');
-    await click('I want to delete my account');
+    await click('Delete my account');
   }
 
   it('reloads the session after saving the username', async () => {
@@ -104,7 +104,7 @@ describe('settings forms', () => {
     await type('[name=url]', 'javascript:alert(1)');
     await click('Update profile');
 
-    expect(container.textContent).toContain('Only HTTP and HTTPS URLs are allowed.');
+    expect(container.textContent).toContain('Enter a URL that starts with http:// or https://.');
     expect(mocks.fetch).not.toHaveBeenCalled();
   });
 
@@ -120,7 +120,7 @@ describe('settings forms', () => {
     mocks.fetch.mockImplementation(async () => new Response('<html>', { status: 404 }));
     await confirmDeletion();
 
-    expect(mocks.error).toHaveBeenCalledWith('Failed to delete account.');
+    expect(mocks.error).toHaveBeenCalledWith("Couldn't delete your account.");
     expect(mocks.signOut).not.toHaveBeenCalled();
   });
 });

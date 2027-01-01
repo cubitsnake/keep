@@ -67,13 +67,13 @@ export default function SettingsProfileForm({
         await update({});
         router.refresh();
       } else {
-        toast.error("Failed to update profile.", {
-          description: `[${res.status}][${res.statusText}] ${result.error}`,
+        toast.error("Couldn't update your profile.", {
+          description: result.error,
         });
       }
     } catch (error) {
       console.error(error);
-      toast.error("Failed to update profile.");
+      toast.error("Couldn't update your profile.");
     }
   };
 
@@ -102,7 +102,7 @@ export default function SettingsProfileForm({
           <Label htmlFor="email">Email</Label>
           <Input id="email" value={email} disabled />
           <p className="text-muted-foreground text-sm">
-            Email address cannot be changed.
+            Your email address can&apos;t be changed.
           </p>
         </div>
         <FormField
@@ -112,7 +112,7 @@ export default function SettingsProfileForm({
             <FormItem>
               <FormLabel>Bio</FormLabel>
               <FormControl>
-                <Textarea placeholder="Tell us a little bit about yourself" {...field} />
+                <Textarea placeholder="Tell us a little about yourself" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -123,9 +123,9 @@ export default function SettingsProfileForm({
           name="url"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Website URL</FormLabel>
+              <FormLabel>Website</FormLabel>
               <FormControl>
-                <Input placeholder="http:// or https://" {...field} />
+                <Input placeholder="https://example.com" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -138,11 +138,10 @@ export default function SettingsProfileForm({
             <FormItem>
               <FormLabel>Avatar URL</FormLabel>
               <FormControl>
-                <Input placeholder="http:// or https://" {...field} />
+                <Input placeholder="https://example.com" {...field} />
               </FormControl>
               <FormDescription>
-                Only square images uploaded to a remote server can be registered.
-                If you&apos;re out of ideas, just {" "}
+                Enter the URL of a square image, or {" "}
                 <Dialog open={openAvatar} onOpenChange={setOpenAvatar}>
                   <DialogTrigger
                     className="uppercase text-blue-600 dark:text-blue-400 hover:underline"
@@ -151,15 +150,15 @@ export default function SettingsProfileForm({
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>Avatar</DialogTitle>
+                      <DialogTitle>Choose an avatar</DialogTitle>
                     </DialogHeader>
                     <ScrollArea className="min-h-75 max-h-[75vh] p-4 border bg-card dark:border-none rounded-lg">
                       <Avatars onClick={(event) => setPhoto(event.currentTarget.src)} />
                     </ScrollArea>
                   </DialogContent>
                 </Dialog>
-                {" "} from what we have.
-                Or, {" "}
+                {" "} one of ours.
+                You can also {" "}
                 <button
                   type="button"
                   className="uppercase text-violet-600 dark:text-violet-400 hover:underline cursor-pointer"
@@ -167,8 +166,7 @@ export default function SettingsProfileForm({
                 >
                   revert
                 </button>
-                {" "} to the provider&apos;s default image
-                or you can {" "}
+                {" "} to the image from your sign-in provider, or {" "}
                 <button
                   type="button"
                   className="uppercase text-red-600 dark:text-red-400 hover:underline cursor-pointer"
@@ -176,7 +174,7 @@ export default function SettingsProfileForm({
                 >
                   remove
                 </button>
-                {" "} it to show anonymous image.
+                {" "} the current one.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -186,7 +184,7 @@ export default function SettingsProfileForm({
         <Button type="submit" disabled={isSubmitting}>
           {!isSubmitting
             ? <><LucideUserPen /> Update profile</>
-            : <><LucideLoader2 className="animate-spin" /> Processing...</>
+            : <><LucideLoader2 className="animate-spin" /> Saving...</>
           }
         </Button>
       </form>

@@ -19,7 +19,7 @@ export default async function SettingsProfile() {
       <div className="border-b pb-3 mb-5">
         <h2 className="text-2xl">Profile</h2>
         <div className="text-sm/5 text-muted-foreground/50">
-          This is your public display name.
+          Update how you appear to other people on KEEP.
         </div>
       </div>
       <div className="mt-5 mb-8">
