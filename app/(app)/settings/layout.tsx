@@ -2,7 +2,6 @@
 import { redirect } from 'next/navigation';
 
 import { auth } from "@/auth";
-import { SessionProvider } from "next-auth/react";
 
 import SettingsNav from '@/components/app/settings-nav';
 
@@ -26,9 +25,7 @@ export default async function SettingsLayout({
               <SettingsNav session={session} />
             </div>
             <div className="flex-1">
-              <SessionProvider session={session}>
-                {children}
-              </SessionProvider>
+              {children}
             </div>
           </div>
         </div>
