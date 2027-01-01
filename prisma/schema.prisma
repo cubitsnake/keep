@@ -30,8 +30,6 @@ model User {
   bio           String?
   url           String?
   username      String?
-  password      String?
-  passsalt      String?
   Keeps         Keep[]
 }
 
