@@ -65,7 +65,7 @@
 
   @keyframes border-beam {
     to {
-      offset-distance: 100%;
+      stroke-dashoffset: -100;
     }
   }
 
@@ -213,18 +213,6 @@
     .keep-type {
       @apply bg-clip-text bg-linear-[130deg,var(--foreground),var(--muted-foreground)] ml-2 pr-1 hidden sm:block uppercase;
       @apply after:block after:content-['KEEP'];
-    }
-  }
-
-  /* A light running around a 2px border. Goes inside the bordered element. */
-  .border-beam {
-    @apply pointer-events-none absolute -inset-0.5 rounded-[inherit] p-0.5 motion-reduce:hidden;
-    /* Keep only the padding ring, so the light shows on the border alone. */
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    &::before {
-      @apply absolute size-20 bg-linear-to-l from-foreground to-transparent content-[''];
-      @apply animate-border-beam;
-      offset-path: rect(0 auto auto 0 round var(--radius-lg));
     }
   }
 
