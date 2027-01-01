@@ -2,7 +2,7 @@
 import Header from '@/components/app/header';
 import Footer from '@/components/app/footer';
 import KeepDash from "@/components/app/keep-dash";
-import KeepForm from "@/components/app/keep-form";
+import KeepNewLink from "@/components/app/keep-new-link";
 import KeepWrap from "@/components/app/keep-wrap";
 
 import { auth } from "@/auth";
@@ -31,7 +31,7 @@ export default async function Home(props: {
             {!session ? (
               <KeepDash />
             ) : (
-              <KeepForm />
+              <KeepNewLink />
             )}
           </div>
 
