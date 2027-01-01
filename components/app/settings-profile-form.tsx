@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LucideLoader2, LucideUserPen } from "lucide-react";
@@ -98,7 +99,8 @@ export default function SettingsProfileForm({
           <Label htmlFor="email">Email</Label>
           <Input id="email" value={email} disabled />
           <p className="text-muted-foreground text-sm">
-            Your email address can&apos;t be changed.
+            You sign in with this address. See {" "}
+            <Link href="/settings/sign-in" className="underline">Sign-in methods</Link>.
           </p>
         </div>
         <FormField

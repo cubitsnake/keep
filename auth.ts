@@ -1,10 +1,16 @@
+import { cookies } from "next/headers"
+import { after } from "next/server"
 import { cache } from "react"
 import NextAuth from "next-auth"
+import type { Account, Profile } from "next-auth"
 import type { Provider } from "next-auth/providers"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { prisma } from "@/prisma"
 import type { PrismaClient as PrismaClientModule } from "@/prisma/client/client"
+import { sendEmailChangedNotice } from "@/lib/email-notice"
+import { EMAIL_SYNC_COOKIE, updateEmailFromGoogle } from "@/lib/email-sync"
 import { toSessionUser } from "@/lib/session-user"
+import { callbackProvider, signInStatusPath, withSessionProvider } from "@/lib/sign-in-methods"
 import {
   OTP_MAX_AGE_SECONDS,
   generateOtp,
@@ -37,6 +43,7 @@ declare module "next-auth" {
     username?: string | null;
   }
   interface Session {
+    provider?: string | null;
     user?: {
       id?: string;
       name?: string | null;
@@ -104,11 +111,30 @@ export const providerMap = providers
     }
   })
 
-const nextAuth = NextAuth({
+// Finishes an email update started in the settings. Returns where to go next, or
+// null when this is an ordinary sign-in.
+async function finishEmailSync(account?: Account | null, profile?: Profile) {
+  if (account?.provider !== "google") return null
+  const cookieStore = await cookies()
+  if (!cookieStore.has(EMAIL_SYNC_COOKIE)) return null
+  cookieStore.delete(EMAIL_SYNC_COOKIE)
+
+  const userId = (await nextAuth.auth())?.user?.id
+  if (!userId) return null
+  const { status, changed } = await updateEmailFromGoogle({
+    userId,
+    providerAccountId: account.providerAccountId,
+    profile,
+  })
+  if (changed) after(() => sendEmailChangedNotice(changed).catch(console.error))
+  return signInStatusPath(status)
+}
+
+const nextAuth = NextAuth((request) => ({
   debug: false,
-  adapter: withOtpGuard(
-    PrismaAdapter(prisma as PrismaClientModule),
-    prisma.verificationToken,
+  adapter: withSessionProvider(
+    withOtpGuard(PrismaAdapter(prisma as PrismaClientModule), prisma.verificationToken),
+    callbackProvider(request?.nextUrl.pathname),
   ),
   session: { strategy: "database" },
   providers,
@@ -122,10 +148,14 @@ const nextAuth = NextAuth({
     },
   },
   callbacks: {
+    async signIn({ account, profile }) {
+      return (await finishEmailSync(account, profile)) ?? true
+    },
     // `session` and `user` are whole database rows, including the session token.
     // Build the result from scratch so that only approved fields reach a client.
     session({ session, user }) {
-      return { user: toSessionUser(user), expires: session.expires }
+      const { provider } = session as { provider?: string | null }
+      return { user: toSessionUser(user), expires: session.expires, provider }
     },
   },
   theme: {
@@ -139,7 +169,7 @@ const nextAuth = NextAuth({
     verifyRequest: '/auth/verify-request',
     // newUser: '/auth/signup',
   },
-})
+}))
 
 export const { handlers, signIn, signOut } = nextAuth
 

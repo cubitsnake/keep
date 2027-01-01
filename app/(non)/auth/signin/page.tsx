@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { signIn, providerMap } from "@/auth.ts"
+import { auth, signIn, providerMap } from "@/auth.ts"
 import { AuthError } from "next-auth"
 
 // import Link from 'next/link';
@@ -16,14 +16,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import Keep from "@/components/app/keep";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { signInStatusPath } from "@/lib/sign-in-methods";
 import { sendEmailCode } from "../actions";
 
 export default async function AuthSignIn(props: {
   searchParams?: Promise<{ 
     callbackUrl: string | undefined;
+    error?: string;
   }>;
 }) {
   const searchParams = await props.searchParams;
+  const error = searchParams?.error;
+  // Auth.js also comes here when connecting an account from the settings fails.
+  if (await auth()) {
+    if (!error) redirect('/');
+    redirect(signInStatusPath(error === 'OAuthAccountNotLinked' ? 'already-linked' : 'failed'));
+  }
   const providerSet = {
     credentials: providerMap.filter((e) => e.type === "credentials"),
     oauth: providerMap.filter((e) => e.type === "oauth"),
@@ -57,6 +66,15 @@ export default async function AuthSignIn(props: {
           <CardTitle className="flex flex-col justify-center items-center gap-2 text-2xl sr-only">
             <h1>Sign in</h1>
           </CardTitle>
+          {error && (
+            <Alert variant="destructive" className="text-left">
+              <AlertDescription>
+                {error === 'OAuthAccountNotLinked'
+                  ? 'A KEEP account with this email address already exists. Sign in the way you did before, then connect this account under Settings > Sign-in methods.'
+                  : "Couldn't sign you in. Please try again."}
+              </AlertDescription>
+            </Alert>
+          )}
           <div className="flex flex-col gap-6">
             {(providerSet.credentials?.length > 0) && (
               <form
