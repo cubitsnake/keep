@@ -13,6 +13,8 @@ function triggerTransform(popup: HTMLElement, trigger: HTMLElement) {
   return `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})`;
 }
 
+const surface = (element: HTMLElement) => getComputedStyle(element).backgroundColor;
+
 // Without a trigger on the page, or with reduced motion, the dialog keeps its
 // default fade.
 function findTrigger() {
@@ -32,8 +34,8 @@ export function growFromTrigger(popup: HTMLElement) {
     trigger.animate({ opacity: [0, 0] }, { duration: 1, fill: 'forwards' }),
     popup.animate(
       [
-        { transform: triggerTransform(popup, trigger), opacity: 1 },
-        { transform: 'none', opacity: 1 },
+        { transform: triggerTransform(popup, trigger), opacity: 1, backgroundColor: surface(trigger) },
+        { transform: 'none', opacity: 1, backgroundColor: surface(popup) },
       ],
       { duration: 560, easing: 'cubic-bezier(.2, 1.2, .3, 1)' },
     ),
@@ -69,7 +71,7 @@ export function shrinkToTrigger(popup: HTMLElement) {
     [
       { transform: current, opacity: 1 },
       { opacity: 1, offset: 0.8 },
-      { transform: target, opacity: 0 },
+      { transform: target, opacity: 0, backgroundColor: surface(trigger) },
     ],
     { ...options, easing: 'cubic-bezier(.5, 0, .2, 1)' },
   );
