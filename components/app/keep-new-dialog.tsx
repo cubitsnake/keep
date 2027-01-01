@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import KeepNewForm from "@/components/app/keep-new-form";
+import { growFromCard, shrinkToCard } from "@/components/app/keep-new-motion";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,6 +21,20 @@ export default function KeepNewDialog({ initialUrl }: { initialUrl?: string }) {
   const [open, setOpen] = useState(true);
   const mounted = useRef(false);
   const saved = useRef(false);
+  const popup = useRef<HTMLDivElement>(null);
+
+  const attachPopup = useCallback((element: HTMLDivElement) => {
+    popup.current = element;
+    const stop = growFromCard(element);
+    return () => {
+      popup.current = null;
+      stop?.();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open && popup.current) shrinkToCard(popup.current);
+  }, [open]);
 
   useEffect(() => {
     mounted.current = true;
@@ -45,7 +60,7 @@ export default function KeepNewDialog({ initialUrl }: { initialUrl?: string }) {
       onOpenChange={setOpen}
       onOpenChangeComplete={(isOpen) => { if (!isOpen) leave(); }}
     >
-      <DialogContent>
+      <DialogContent ref={attachPopup}>
         <DialogHeader>
           <DialogTitle>Keep your bookmark!</DialogTitle>
           <DialogDescription>Paste the website address into the URL field.</DialogDescription>

@@ -74,7 +74,7 @@ export default function KeepFields({
           <FormItem>
             <FormLabel>Description</FormLabel>
             <FormControl>
-              <Textarea placeholder="Description" className="max-h-40" {...field} />
+              <Textarea placeholder="Description" className="min-h-32 max-h-60" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
