@@ -6,7 +6,6 @@ const mocks = vi.hoisted(() => ({
   findUnique: vi.fn(),
   update: vi.fn(),
   count: vi.fn(),
-  remove: vi.fn(),
 }));
 
 vi.mock('@/auth', () => ({ auth: mocks.auth }));
@@ -16,12 +15,11 @@ vi.mock('@/prisma', () => ({
       findUnique: mocks.findUnique,
       update: mocks.update,
       count: mocks.count,
-      delete: mocks.remove,
     },
   },
 }));
 
-import { DELETE, GET, POST } from './route';
+import { GET, POST } from './route';
 
 const params = (slug: string) => ({ params: Promise.resolve({ slug }) });
 
@@ -39,16 +37,13 @@ describe('/api/user/me/[slug]', () => {
     mocks.findUnique.mockResolvedValue({ nick: 'Person' });
     mocks.update.mockResolvedValue({});
     mocks.count.mockResolvedValue(0);
-    mocks.remove.mockResolvedValue({});
   });
 
-  it('rejects unauthenticated reads and deletion', async () => {
+  it('rejects unauthenticated reads', async () => {
     mocks.auth.mockResolvedValue(null);
 
     expect((await GET(request(), params('profile'))).status).toBe(401);
-    expect((await DELETE()).status).toBe(401);
     expect(mocks.findUnique).not.toHaveBeenCalled();
-    expect(mocks.remove).not.toHaveBeenCalled();
   });
 
   it('does not expose the legacy password settings resource', async () => {

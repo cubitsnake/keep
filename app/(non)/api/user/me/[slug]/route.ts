@@ -189,24 +189,6 @@ export async function POST(request: NextRequest, { params }: Props) {
       );
     }
 
-    if (slug === 'remove-username') {
-      await prisma.user.update({
-        where: {
-          id: session.user.id,
-        },
-        data: {
-          username: null,
-        },
-      });
-      return NextResponse.json(
-        { message: 'Removed username successfully.' },
-        { status: 200 }
-      );
-    }
-
-    if (slug === 'security') {
-    }
-
     return NextResponse.json(
       { error: 'Failed update settings.' },
       { status: 500 }
@@ -215,30 +197,6 @@ export async function POST(request: NextRequest, { params }: Props) {
     console.error(error);
     return NextResponse.json(
       { error: 'Unable to update account settings.' },
-      { status: 500 }
-    );
-  }
-}
-
-export async function DELETE() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Authentication is required.' }, { status: 401 });
-  }
-  try {
-    await prisma.user.delete({
-      where: {
-        id: session.user.id,
-      },
-    });
-    return NextResponse.json(
-      { message: 'Deleted account successfully.' },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { error: 'Unable to delete the account.' },
       { status: 500 }
     );
   }

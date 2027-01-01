@@ -100,12 +100,13 @@ export default function SettingsProfile() {
         await update({});
         router.refresh();
       } else {
-        toast.error("Failed to updated profile.", {
+        toast.error("Failed to update profile.", {
           description: `[${res.status}][${res.statusText}] ${result.error}`,
         });
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error("Failed to update profile.");
     }
     setOnPending(false);
   };
@@ -245,7 +246,7 @@ export default function SettingsProfile() {
               )}
             />
 
-            <Button type="submit" disabled={onPending}>
+            <Button type="submit" disabled={form.formState.isLoading || onPending}>
               {!onPending 
                 ? <><LucideUserPen /> Update profile</>
                 : <><LucideLoader2 className="animate-spin" /> Processing...</>
