@@ -48,8 +48,10 @@ import { Toaster } from "@/components/ui/sonner"
 
 export default async function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal: React.ReactNode;
 }>) {
   return (
     <html 
@@ -73,6 +75,7 @@ export default async function RootLayout({
           <div id="app">
             {children}
           </div>
+          {modal}
 
           <Toaster 
             position="top-center" 

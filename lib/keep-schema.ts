@@ -30,3 +30,5 @@ export const updateKeepSchema = keepSchema.extend({
 export const deleteKeepSchema = z.object({
   id: z.number().int().positive(),
 }).strict();
+
+export type KeepValues = z.infer<typeof keepSchema>;
