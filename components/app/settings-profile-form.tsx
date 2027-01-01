@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession } from "next-auth/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LucideLoader2, LucideUserPen } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -42,7 +41,6 @@ export default function SettingsProfileForm({
   values: ProfileValues;
 }) {
   const router = useRouter();
-  const { update } = useSession();
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: values,
@@ -63,8 +61,6 @@ export default function SettingsProfileForm({
       if (res.ok) {
         toast.success(result.message);
         form.reset(data);
-        // Any payload makes Auth.js reload the user from the database.
-        await update({});
         router.refresh();
       } else {
         toast.error("Failed to update profile.", {

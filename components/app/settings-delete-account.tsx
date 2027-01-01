@@ -36,7 +36,7 @@ export default function SettingsDeleteAccount() {
       if (res.ok) {
         toast.success(result.message);
         onOpenChange(false);
-        signOut();
+        signOut({ redirectTo: '/' });
       } else {
         toast.error("Failed to delete account.", {
           description: `[${res.status}][${res.statusText}] ${result.error}`,

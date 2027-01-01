@@ -24,6 +24,7 @@ export default function Header({
             <Keep />
           </div>
           <div className="flex gap-2 items-center">
+            {/* Fetches the session in the browser, which is what extends its cookie. */}
             <SessionProvider>
               <Auth />
             </SessionProvider>

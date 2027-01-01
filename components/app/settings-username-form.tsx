@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession } from "next-auth/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LucideLoader2, LucideSquareUser } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
@@ -23,7 +22,6 @@ import { usernameSchema, type UsernameValues } from "@/lib/settings-schema";
 
 export default function SettingsUsernameForm({ username }: { username: string }) {
   const router = useRouter();
-  const { update } = useSession();
   const form = useForm<UsernameValues>({
     resolver: zodResolver(usernameSchema),
     defaultValues: { username },
@@ -49,8 +47,6 @@ export default function SettingsUsernameForm({ username }: { username: string })
       if (res.ok) {
         toast.success(result.message);
         form.reset(data);
-        // Any payload makes Auth.js reload the user from the database.
-        await update({});
         router.refresh();
       } else if (res.status === 409) {
         form.setError('username', { message: result.error });

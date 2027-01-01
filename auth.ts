@@ -1,11 +1,10 @@
+import { cache } from "react"
 import NextAuth from "next-auth"
 import type { Provider } from "next-auth/providers"
-import type { Session } from "next-auth"
-import type { JWT } from "next-auth/jwt"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { prisma } from "@/prisma"
 import type { PrismaClient as PrismaClientModule } from "@/prisma/client/client"
-import { sessionUserSelect, toSessionUser } from "@/lib/session-user"
+import { toSessionUser } from "@/lib/session-user"
 import {
   OTP_MAX_AGE_SECONDS,
   generateOtp,
@@ -38,26 +37,6 @@ declare module "next-auth" {
     username?: string | null;
   }
   interface Session {
-    user?: {
-      id?: string;
-      name?: string | null;
-      email?: string | null;
-      emailVerified?: Date | null;
-      image?: string | null;
-      createdAt?: Date | null;
-      updatedAt?: Date | null;
-      role?: string | null;
-      nick?: string | null;
-      photo?: string | null;
-      bio?: string | null;
-      url?: string | null;
-      username?: string | null;
-    }
-  }
-}
-
-declare module "next-auth/jwt" {
-  interface JWT {
     user?: {
       id?: string;
       name?: string | null;
@@ -125,48 +104,28 @@ export const providerMap = providers
     }
   })
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+const nextAuth = NextAuth({
   debug: false,
   adapter: withOtpGuard(
     PrismaAdapter(prisma as PrismaClientModule),
     prisma.verificationToken,
   ),
-  session: { strategy: "jwt" },
+  session: { strategy: "database" },
   providers,
-  callbacks: {
-    async jwt({ token, user, trigger }) {
-      if (trigger === 'update') {
-        const userId = token.user?.id;
-        if (userId) {
-          const freshUser = await prisma.user.findUnique({
-            where: { id: userId },
-            select: sessionUserSelect,
-          });
-          if (freshUser) token.user = toSessionUser(freshUser);
-        }
-        return token;
-      }
-      if (trigger === 'signIn' || trigger === 'signUp') {
-        if (trigger === 'signUp') {
-          await prisma.user.update({
-            where: {
-              id: user?.id ?? '',
-            },
-            data: {
-              nick: user?.name ?? null,
-              photo: user?.image ?? null,
-            },
-          });
-          user.nick = user?.name ?? null;
-          user.photo = user?.image ?? null;
-        }
-        token.user = toSessionUser(user)
-      }
-      return token
+  events: {
+    // The profile starts out with what the provider knows about the user.
+    async createUser({ user }) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { nick: user.name ?? null, photo: user.image ?? null },
+      })
     },
-    async session({ session, token }: { session: Session, token?: JWT }) {
-      session.user = token?.user;
-      return session
+  },
+  callbacks: {
+    // `session` and `user` are whole database rows, including the session token.
+    // Build the result from scratch so that only approved fields reach a client.
+    session({ session, user }) {
+      return { user: toSessionUser(user), expires: session.expires }
     },
   },
   theme: {
@@ -181,3 +140,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     // newUser: '/auth/signup',
   },
 })
+
+export const { handlers, signIn, signOut } = nextAuth
+
+// Every call reads the session from the database, and one page calls this from
+// its layout, header and content, so share the result within a request.
+export const auth = cache(() => nextAuth.auth())

@@ -1,19 +1,3 @@
-export const sessionUserSelect = {
-  id: true,
-  name: true,
-  email: true,
-  emailVerified: true,
-  image: true,
-  createdAt: true,
-  updatedAt: true,
-  role: true,
-  nick: true,
-  photo: true,
-  bio: true,
-  url: true,
-  username: true,
-} as const;
-
 export type SafeSessionUser = {
   id?: string;
   name?: string | null;

@@ -5,7 +5,6 @@ import { createRoot, type Root } from 'react-dom/client';
 
 const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
-  update: vi.fn(),
   signOut: vi.fn(),
   fetch: vi.fn(),
   error: vi.fn(),
@@ -13,7 +12,6 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
 vi.mock('next-auth/react', () => ({
-  useSession: () => ({ data: null, update: mocks.update }),
   signOut: mocks.signOut,
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: mocks.error } }));
@@ -60,7 +58,7 @@ describe('settings forms', () => {
     await click('I want to delete my account');
   }
 
-  it('reloads the session after saving the username', async () => {
+  it('refreshes the page after saving the username', async () => {
     await render(<SettingsUsernameForm username="person" />);
     await type('[name=username]', 'person-2');
     await click('Update username');
@@ -69,7 +67,6 @@ describe('settings forms', () => {
       method: 'POST',
       body: JSON.stringify({ username: 'person-2' }),
     }));
-    expect(mocks.update).toHaveBeenCalledWith({});
     expect(mocks.refresh).toHaveBeenCalled();
   });
 
@@ -81,7 +78,7 @@ describe('settings forms', () => {
 
     expect(container.textContent).toContain('Taken.');
     expect(container.querySelector<HTMLInputElement>('[name=username]')!.value).toBe('other');
-    expect(mocks.update).not.toHaveBeenCalled();
+    expect(mocks.refresh).not.toHaveBeenCalled();
   });
 
   const profile = { nick: 'Person', bio: '', url: '', photo: 'https://example.com/old.png' };
@@ -96,7 +93,7 @@ describe('settings forms', () => {
     expect(mocks.fetch).toHaveBeenLastCalledWith('/api/user/me/profile', expect.objectContaining({
       body: JSON.stringify({ ...profile, photo: 'https://example.com/provider.png' }),
     }));
-    expect(mocks.update).toHaveBeenCalledWith({});
+    expect(mocks.refresh).toHaveBeenCalled();
   });
 
   it('explains an invalid profile before sending it', async () => {
