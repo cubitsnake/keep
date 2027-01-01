@@ -26,7 +26,7 @@ export default async function SettingsLayout({
               <SettingsNav session={session} />
             </div>
             <div className="flex-1">
-              <SessionProvider>
+              <SessionProvider session={session}>
                 {children}
               </SessionProvider>
             </div>

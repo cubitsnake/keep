@@ -1,4 +1,5 @@
-// import Link from 'next/link';
+import { notFound } from 'next/navigation';
+
 import KeepWrap from "@/components/app/keep-wrap";
 
 import {
@@ -11,6 +12,7 @@ import { SessionProvider } from "next-auth/react";
 import { prisma } from '@/prisma';
 import { cssUrl } from '@/lib/css-url';
 import { normalizePage, normalizeQuery } from '@/lib/pagination';
+import { usernamePattern } from '@/lib/settings-schema';
 
 export default async function Profile(props: {
   params: Promise<{ profile: string }>;
@@ -25,49 +27,48 @@ export default async function Profile(props: {
   const page = normalizePage(search?.page);
 
   const { profile } = await props.params;
-  const username = profile;
+  // Also keeps LIKE wildcards out of the case-insensitive lookup.
+  if (!usernamePattern.test(profile)) notFound();
   const userinfo = await prisma.user.findFirst({
     select: {
+      username: true,
       nick: true,
       bio: true,
       url: true,
       photo: true,
     },
     where: {
-      AND: {
-        username: username ?? null,
-        NOT: { 
-          username: null,
-        },
-      },
+      username: { equals: profile, mode: 'insensitive' },
     },
   });
+  if (!userinfo) notFound();
+  const { username } = userinfo;
 
   return (
     <>
       <div className="border-b bg-linear-[130deg,var(--accent),var(--primary-foreground),var(--accent)]">
         <div className="relative m-auto -mb-10 size-28">
-          <div className="absolute z-11 -top-8 overflow-hidden size-full rounded-full bg-muted flex justify-center items-center bg-center bg-cover bg-no-repeat" style={{ backgroundImage: cssUrl(userinfo?.photo, '/pfimg.svg') }}></div>
+          <div className="absolute z-11 -top-8 overflow-hidden size-full rounded-full bg-muted flex justify-center items-center bg-center bg-cover bg-no-repeat" style={{ backgroundImage: cssUrl(userinfo.photo, '/pfimg.svg') }}></div>
         </div>
         <div className="section text-center">
           <div className="my-5 text-4xl">
-            {username ?? 'johndoe'}&apos;s profile
+            {username}&apos;s profile
           </div>
           <div className="text-sm/5 text-muted-foreground">
-            {userinfo?.bio || 'Bio, Bio, Bio!'}
+            {userinfo.bio || 'Bio, Bio, Bio!'}
           </div>
           <hr className="my-5" />
           <div className="my-5 md:flex gap-5 justify-center items-center">
-            {(!userinfo || userinfo?.nick) && (
+            {userinfo.nick && (
               <div className="flex gap-2 justify-center items-center">
                 <div><LucideCircleUser size={16} /></div>
-                <div>{userinfo?.nick ?? 'John Doe'}</div>
+                <div>{userinfo.nick}</div>
               </div>
             )}
-            {(!userinfo || userinfo?.url) && (
+            {userinfo.url && (
               <div className="flex gap-2 justify-center items-center">
                 <div><LucideEarth size={16} /></div>
-                <div>{userinfo?.url ?? 'https://john.doe'}</div>
+                <div>{userinfo.url}</div>
               </div>
             )}
           </div>
