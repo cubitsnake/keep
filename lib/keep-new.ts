@@ -8,6 +8,11 @@ export async function sharedUrl(searchParams: SearchParams) {
   return (Array.isArray(url) ? url[0] : url)?.trim() ?? '';
 }
 
+// Whether someone is signing in to add a bookmark.
+export function isKeepNewCallback(callbackUrl?: unknown) {
+  return typeof callbackUrl === 'string' && callbackUrl.split('?')[0] === KEEP_NEW_PATH;
+}
+
 // Signing in returns to the form with the shared URL intact.
 export function signInPath(url: string) {
   const target = url ? `${KEEP_NEW_PATH}?${new URLSearchParams({ url })}` : KEEP_NEW_PATH;

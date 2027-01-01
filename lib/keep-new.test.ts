@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { sharedUrl, signInPath } from './keep-new';
+import { isKeepNewCallback, sharedUrl, signInPath } from './keep-new';
 
 describe('sharedUrl', () => {
   it.each([
@@ -25,5 +25,18 @@ describe('signInPath', () => {
 
     expect(callback.pathname).toBe('/keep/new');
     expect(callback.searchParams.get('url')).toBe(url);
+  });
+});
+
+describe('isKeepNewCallback', () => {
+  it('recognizes where signInPath returns to', () => {
+    for (const url of ['', 'https://example.com/?a=1']) {
+      const callback = new URL(signInPath(url), 'http://localhost').searchParams.get('callbackUrl');
+      expect(isKeepNewCallback(callback)).toBe(true);
+    }
+  });
+
+  it.each([undefined, '', '/', '/keep/newer', 'https://example.com/keep/new', ['/keep/new']])('ignores %j', (value) => {
+    expect(isKeepNewCallback(value)).toBe(false);
   });
 });

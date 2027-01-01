@@ -6,13 +6,14 @@ import Link from 'next/link';
 import BorderBeam from '@/components/app/border-beam';
 import { KEEP_NEW_TRIGGER_ID } from '@/components/app/keep-new-motion';
 import { Badge } from '@/components/ui/badge';
-import { KEEP_NEW_PATH } from '@/lib/keep-new';
+import { KEEP_NEW_PATH, signInPath } from '@/lib/keep-new';
 
 // The ribbon from the logo, 20 by 26.
 const BOOKMARK = 'M3 0h14a3 3 0 0 1 3 3v23l-10-5-10 5V3a3 3 0 0 1 3-3z';
 
 // Looks like a field, but grows into the form, in a dialog over this page.
-export default function KeepNewLink() {
+// Signed-out visitors go straight to sign-in, which returns to the form.
+export default function KeepNewLink({ signedIn }: { signedIn: boolean }) {
   const link = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -47,10 +48,10 @@ export default function KeepNewLink() {
       <Link
         ref={link}
         id={KEEP_NEW_TRIGGER_ID}
-        href={KEEP_NEW_PATH}
+        href={signedIn ? KEEP_NEW_PATH : signInPath('')}
         // Fetched ahead so the dialog starts growing the moment it is clicked.
-        prefetch
-        scroll={false}
+        prefetch={signedIn ? true : null}
+        scroll={!signedIn}
         aria-keyshortcuts="Alt+K"
         className="relative flex h-14 w-full max-w-xl cursor-pointer items-center justify-between gap-4 rounded-lg border-2 bg-card px-5 text-lg text-muted-foreground shadow-xl shadow-black/15 outline-none transition-[color,border-color,box-shadow,scale,translate] dark:shadow-black/60 duration-300 hover:border-ring hover:text-foreground hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-black/25 dark:hover:shadow-black/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 active:translate-y-0 active:scale-[.985] motion-reduce:transition-none"
       >

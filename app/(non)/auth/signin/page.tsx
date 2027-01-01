@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardFooter,
   CardTitle,
-  // CardDescription,
+  CardDescription,
   CardContent,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 
 import Keep from "@/components/app/keep";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { isKeepNewCallback } from "@/lib/keep-new";
 import { signInStatusPath } from "@/lib/sign-in-methods";
 import { sendEmailCode } from "../actions";
 
@@ -66,6 +67,9 @@ export default async function AuthSignIn(props: {
           <CardTitle className="flex flex-col justify-center items-center gap-2 text-2xl sr-only">
             <h1>Sign in</h1>
           </CardTitle>
+          {isKeepNewCallback(searchParams?.callbackUrl) && (
+            <CardDescription className="text-base">Sign in to keep your bookmark.</CardDescription>
+          )}
           {error && (
             <Alert variant="destructive" className="text-left">
               <AlertDescription>

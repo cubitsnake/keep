@@ -1,7 +1,6 @@
 // import Link from 'next/link';
 import Header from '@/components/app/header';
 import Footer from '@/components/app/footer';
-import KeepDash from "@/components/app/keep-dash";
 import KeepNewLink from "@/components/app/keep-new-link";
 import KeepWrap from "@/components/app/keep-wrap";
 
@@ -28,11 +27,7 @@ export default async function Home(props: {
       <main>
         <div className="section">
           <div className="my-5">
-            {!session ? (
-              <KeepDash />
-            ) : (
-              <KeepNewLink />
-            )}
+            <KeepNewLink signedIn={!!session} />
           </div>
 
           <div className="my-5">
