@@ -216,15 +216,21 @@
     }
   }
 
-  /* A light running around a 2px border. Goes inside the bordered element. */
+  /* Two soft lights chasing each other around a 2px border. Goes inside the bordered element. */
   .border-beam {
     @apply pointer-events-none absolute -inset-0.5 rounded-[inherit] p-0.5 motion-reduce:hidden;
-    /* Keep only the padding ring, so the light shows on the border alone. */
+    /* Keep only the padding ring, so the lights show on the border alone. */
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    &::before {
-      @apply absolute size-20 bg-linear-to-l from-foreground to-transparent content-[''];
+    &::before,
+    &::after {
+      /* In each theme, the token halfway between background and foreground. */
+      @apply absolute size-20 bg-linear-to-l from-muted-foreground to-transparent content-[''] dark:from-ring;
       @apply animate-border-beam;
       offset-path: rect(0 auto auto 0 round var(--radius-lg));
+    }
+    &::after {
+      /* Half a lap ahead. */
+      animation-delay: -3s;
     }
   }
 
