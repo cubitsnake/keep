@@ -8,13 +8,13 @@ type Props = {
 };
 
 function usernameTaken() {
-  return NextResponse.json({ error: 'This username is already in use.' }, { status: 409 });
+  return NextResponse.json({ error: 'This username is already taken.' }, { status: 409 });
 }
 
 async function updateProfile(userId: string, body: unknown) {
   const parsed = profileSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Invalid profile data.' }, { status: 400 });
+    return NextResponse.json({ error: 'Some profile details are invalid.' }, { status: 400 });
   }
   const { nick, bio, url, photo } = parsed.data;
   await prisma.user.update({
@@ -26,13 +26,13 @@ async function updateProfile(userId: string, body: unknown) {
       photo: photo || null,
     },
   });
-  return NextResponse.json({ message: 'Updated profile successfully.' }, { status: 200 });
+  return NextResponse.json({ message: 'Profile updated.' }, { status: 200 });
 }
 
 async function updateUsername(userId: string, body: unknown) {
   const parsed = usernameSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Invalid username.' }, { status: 400 });
+    return NextResponse.json({ error: 'This username is invalid.' }, { status: 400 });
   }
   const { username } = parsed.data;
   if (username) {
@@ -54,7 +54,7 @@ async function updateUsername(userId: string, body: unknown) {
     if ((error as { code?: string }).code === 'P2002') return usernameTaken();
     throw error;
   }
-  return NextResponse.json({ message: 'Updated username successfully.' }, { status: 200 });
+  return NextResponse.json({ message: 'Username updated.' }, { status: 200 });
 }
 
 export async function POST(request: NextRequest, { params }: Props) {
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest, { params }: Props) {
   } catch (error) {
     console.error(error);
     return NextResponse.json(
-      { error: 'Unable to update account settings.' },
+      { error: 'Something went wrong. Please try again.' },
       { status: 500 }
     );
   }
