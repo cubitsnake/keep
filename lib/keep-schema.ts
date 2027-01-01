@@ -1,13 +1,5 @@
 import { z } from 'zod';
-
-const httpUrl = z.string().trim().url('Invalid URL.').max(2048).refine((value) => {
-  try {
-    const protocol = new URL(value).protocol;
-    return protocol === 'http:' || protocol === 'https:';
-  } catch {
-    return false;
-  }
-}, 'Only HTTP and HTTPS URLs are allowed.');
+import { httpUrl } from '@/lib/http-url';
 
 // Shared by the API and the edit form, so the form rejects what the API would.
 export const keepSchema = z.object({
