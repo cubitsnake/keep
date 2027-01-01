@@ -39,6 +39,8 @@ import {
   LucideEllipsisVertical,
 } from "lucide-react";
 
+import KeepEditDialog from '@/components/app/keep-edit-dialog';
+
 import type { Session } from 'next-auth';
 import { useState, useEffect } from 'react';
 // import { useRouter } from 'next/navigation';
@@ -78,6 +80,7 @@ export default function KeepItem({
     if (keep?.id) navigator.sendBeacon(`/api/keep/${keep.id}/view`);
   };
   const [isDeleted, setIsDeleted] = useState(false);
+  const [openDialogEdit, setOpenDialogEdit] = useState(false);
   const [openDialogDelete, setOpenDialogDelete] = useState(false);
   const [openDialogReport, setOpenDialogReport] = useState(false);
 
@@ -232,7 +235,8 @@ export default function KeepItem({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                disabled={isDeleted || !(isCreator) || true}
+                onClick={() => setOpenDialogEdit(true)}
+                disabled={isDeleted || !isCreator}
                 className="cursor-pointer"
               >
                 <LucideSquarePen />
@@ -249,14 +253,16 @@ export default function KeepItem({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          {keep && (
+            <KeepEditDialog keep={keep} open={openDialogEdit} onOpenChange={setOpenDialogEdit} />
+          )}
           <AlertDialog open={openDialogDelete} onOpenChange={setOpenDialogDelete}>
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                 <AlertDialogDescription>
                   This action cannot be undone. 
-                  This will permanently delete your account 
-                  and remove your data from our servers. 
+                  This will permanently delete this bookmark. 
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

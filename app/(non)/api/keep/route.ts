@@ -1,27 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from "@/auth";
 import { prisma } from '@/prisma';
-import { z } from 'zod';
-
-const httpUrl = z.string().trim().url().max(2048).refine((value) => {
-  try {
-    const protocol = new URL(value).protocol;
-    return protocol === 'http:' || protocol === 'https:';
-  } catch {
-    return false;
-  }
-}, 'Only HTTP and HTTPS URLs are allowed.');
-
-const createKeepSchema = z.object({
-  title: z.string().trim().min(1).max(300),
-  description: z.string().trim().max(5000).optional().default(''),
-  url: httpUrl,
-  image: z.union([httpUrl, z.literal('')]).optional().default(''),
-}).strict();
-
-const deleteKeepSchema = z.object({
-  id: z.number().int().positive(),
-}).strict();
+import { createKeepSchema, deleteKeepSchema, updateKeepSchema } from '@/lib/keep-schema';
 
 export async function GET() {
   try {
@@ -58,6 +38,37 @@ export async function POST(request: NextRequest) {
     console.error(error);
     return NextResponse.json(
       { error: 'Unable to create the bookmark.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Authentication is required.' }, { status: 401 });
+  }
+  try {
+    const parsed = updateKeepSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid bookmark data.' }, { status: 400 });
+    }
+    const { id, ...data } = parsed.data;
+
+    await prisma.keep.update({ where: { id, userId: session.user.id }, data });
+
+    return NextResponse.json(
+      { message: 'Keep updated successfully.' },
+      { status: 200 }
+    );
+  } catch (error) {
+    // P2025 is Prisma's "record not found": deleted, or owned by someone else.
+    if ((error as { code?: string }).code === 'P2025') {
+      return NextResponse.json({ error: 'Bookmark not found.' }, { status: 404 });
+    }
+    console.error(error);
+    return NextResponse.json(
+      { error: 'Unable to update the bookmark.' },
       { status: 500 }
     );
   }
