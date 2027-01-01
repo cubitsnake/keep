@@ -125,7 +125,7 @@ export default function KeepItem({
   }
 
   return(
-    <Card className={`group gap-3 hover:bg-(--card)/50 transition-all duration-500 ease-in-out has-data-popup-open:blur-xs has-data-popup-open:duration-200 ${each === undefined && 'h-full'} ${isDeleted && 'opacity-25 grayscale pointer-events-none'}`}>
+    <Card className={`group gap-3 hover:bg-(--card)/50 transition-all duration-300 ease-in-out has-data-popup-open:blur-xs has-data-popup-open:duration-150 ${each === undefined && 'h-full'} ${isDeleted && 'opacity-25 grayscale pointer-events-none'}`}>
       <CardHeader className="pt-0">
         <div className="relative aspect-video overflow-hidden rounded-md flex flex-col justify-center items-center bg-zinc-200 dark:bg-zinc-950">
           <div className={`absolute top-0 right-0 bottom-0 left-0 bg-no-repeat bg-cover bg-center transition-transform ease-in-out duration-250 group-hover:scale-125`} style={{ backgroundImage: `url(${keep?.image ?? ''})` }}></div>
