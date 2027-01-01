@@ -36,6 +36,11 @@ export const settings: Setting[] = [
     to: '/settings/account',
   },
   {
+    label: 'Sign-in methods',
+    icon: 'key-round',
+    to: '/settings/sign-in',
+  },
+  {
     label: 'Import bookmarks',
     icon: 'corner-right-down',
     to: '/settings/import',

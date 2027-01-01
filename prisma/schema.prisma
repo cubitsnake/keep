@@ -60,6 +60,8 @@ model Session {
   sessionToken String   @unique
   userId       String
   expires      DateTime
+  // How this session was started, such as "google" or "nodemailer"
+  provider     String?
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
