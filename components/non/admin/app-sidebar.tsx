@@ -35,8 +35,8 @@ export function AppSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton render={<Link href="/admin" />}>
-              <BookmarkIcon />
-              <span className="text-base font-semibold">KEEP Admin</span>
+              <span className="size-4 shrink-0 bg-current mask-[url(/keep.svg)] mask-contain mask-center mask-no-repeat" />
+              <span className="text-base font-semibold">Administrator</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
