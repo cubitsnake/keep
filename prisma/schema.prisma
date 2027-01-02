@@ -32,7 +32,8 @@ model User {
   username  String?
   Keeps     Keep[]
   reactions Reaction[]
-  reports   Report[]
+  reports   Report[]   @relation("reporter")
+  handled   Report[]   @relation("handler")
   keepTags  KeepTag[]
 }
 
@@ -95,14 +96,16 @@ model Authenticator {
 }
 
 model Keep {
-  id          Int     @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   userId      String
   title       String?
   description String?
   url         String?
   image       String?
-  views       Int     @default(0)
-  isPublic    Boolean @default(true)
+  views       Int       @default(0)
+  isPublic    Boolean   @default(true)
+  // Set while an admin hides it from everyone but its author
+  hiddenAt    DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -145,6 +148,12 @@ enum ReportReason {
   OTHER
 }
 
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
 // Outlives the bookmark and the reporter, so the evidence stays
 model Report {
   id         Int          @id @default(autoincrement())
@@ -159,12 +168,19 @@ model Report {
   keepUrl         String?
   keepImage       String?
 
+  status      ReportStatus @default(OPEN)
+  handledById String?
+  handledAt   DateTime?
+
   createdAt DateTime @default(now())
 
-  keep     Keep? @relation(fields: [keepId], references: [id], onDelete: SetNull)
-  reporter User? @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  keep      Keep? @relation(fields: [keepId], references: [id], onDelete: SetNull)
+  reporter  User? @relation("reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  handledBy User? @relation("handler", fields: [handledById], references: [id], onDelete: SetNull)
 
   @@unique([keepId, reporterId])
+  @@index([status, createdAt])
+  @@index([handledById])
   @@index([reporterId])
 }
 

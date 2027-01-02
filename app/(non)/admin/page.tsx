@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import { SectionCards } from "@/components/non/admin/section-cards"
 import { ChartAreaInteractive } from "@/components/non/admin/chart-area-interactive"
 import { DataTable } from "@/components/non/admin/data-table"
@@ -5,6 +6,8 @@ import { DataTable } from "@/components/non/admin/data-table"
 import data from "./data.json"
 
 export default async function Admin() {
+  await requireAdmin();
+
   return (
     <div className="flex flex-1 flex-col">
       <div className="@container/main flex flex-1 flex-col gap-2">

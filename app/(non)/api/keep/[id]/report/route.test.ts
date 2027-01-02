@@ -78,7 +78,7 @@ describe('POST /api/keep/[id]/report', () => {
 
     expect(mocks.findUnique.mock.calls[0][0].where).toEqual({
       id: 42,
-      OR: [{ isPublic: true }, { userId: 'user-1' }],
+      OR: [{ isPublic: true, hiddenAt: null }, { userId: 'user-1' }],
     });
   });
 

@@ -14,6 +14,7 @@ import {
   LucideUser,
   LucideSettings,
   LucideLogOut,
+  LucideShield,
 } from "lucide-react";
 
 import { auth, signOut } from "@/auth";
@@ -54,6 +55,14 @@ export default async function Auth() {
                   <LucideSettings />
                   Settings
                 </DropdownMenuItem>
+                {session?.user?.role === 'admin' && (
+                  <DropdownMenuItem
+                    render={<Link href="/admin" className="cursor-pointer" />}
+                  >
+                    <LucideShield />
+                    Admin
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem>

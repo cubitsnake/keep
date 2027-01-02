@@ -46,6 +46,11 @@ describe('KeepItem markup', () => {
     expect(markupOf({ keep: { ...keep, isPublic: true } })).not.toContain('Private');
   });
 
+  it('tells the author that an admin hid the bookmark', () => {
+    expect(markupOf({ keep: { ...keep, hiddenAt: new Date() } })).toContain('Hidden by admin');
+    expect(markupOf({ keep: { ...keep, hiddenAt: null } })).not.toContain('Hidden by admin');
+  });
+
   it('renders no link when the bookmark has no URL', () => {
     const markup = markupOf({ keep: { ...keep, url: null } });
 

@@ -1,5 +1,6 @@
 "use client"
 
+import Link from 'next/link'
 import * as React from "react"
 import { LucideIcon } from "lucide-react"
 
@@ -28,7 +29,7 @@ export function NavSecondary({
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
-                render={<a href={item.url} />}
+                render={<Link href={item.url} />}
               >
                 <item.icon />
                 <span>{item.title}</span>

@@ -35,6 +35,7 @@ import {
   LucideImageOff,
   LucideLock,
   LucideEarth,
+  LucideEyeOff,
   LucideTrash2,
   LucideSquarePen,
   LucideFlag,
@@ -68,6 +69,7 @@ export default function KeepItem({
     url?: string | null,
     image?: string | null,
     isPublic?: boolean,
+    hiddenAt?: Date | null,
     views?: number | null,
     createdAt?: Date | null,
     updatedAt?: Date | null,
@@ -155,12 +157,20 @@ export default function KeepItem({
       <CardHeader className="pt-0">
         <div className="relative aspect-video overflow-hidden rounded-md flex flex-col justify-center items-center bg-zinc-200 dark:bg-zinc-950">
           <div className={`absolute top-0 right-0 bottom-0 left-0 bg-no-repeat bg-cover bg-center transition-transform ease-in-out duration-250 group-hover:scale-125`} style={{ backgroundImage: cssUrl(keep?.image) }}></div>
-          {keep?.isPublic === false && (
-            <Badge variant="secondary" className="absolute top-2 left-2 z-1">
-              <LucideLock />
-              Private
-            </Badge>
-          )}
+          <div className="absolute top-2 left-2 z-1 flex gap-1.5">
+            {keep?.isPublic === false && (
+              <Badge variant="secondary">
+                <LucideLock />
+                Private
+              </Badge>
+            )}
+            {keep?.hiddenAt && (
+              <Badge variant="destructive" title="An administrator hid this bookmark. Only you can see it.">
+                <LucideEyeOff />
+                Hidden by admin
+              </Badge>
+            )}
+          </div>
           <LucideImageOff className="text-muted-foreground/25" />
         </div>
       </CardHeader>

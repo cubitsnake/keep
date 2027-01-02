@@ -20,6 +20,7 @@ export default function KeepList({
     url?: string | null,
     image?: string | null,
     isPublic?: boolean,
+    hiddenAt?: Date | null,
     views?: number | null,
     createdAt?: Date | null,
     updatedAt?: Date | null,
