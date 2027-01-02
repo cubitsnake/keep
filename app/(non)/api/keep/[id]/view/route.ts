@@ -1,23 +1,18 @@
 import { NextResponse } from 'next/server';
+import { parseKeepId } from '@/lib/keep-id';
 import { prisma } from '@/prisma';
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-const ID_PATTERN = /^[1-9][0-9]{0,9}$/;
-
 // Counted from the click rather than a redirect hop, so a crawler that never
 // clicks stays out of the tally. The trade is that a click which never reaches
 // here — no JS, a blocked beacon — goes uncounted, which this number can afford.
 export async function POST(request: Request, { params }: Props) {
   const { id: raw } = await params;
-
-  if (!ID_PATTERN.test(raw)) {
-    return new NextResponse(null, { status: 404 });
-  }
-  const id = Number(raw);
-  if (!Number.isSafeInteger(id)) {
+  const id = parseKeepId(raw);
+  if (id === null) {
     return new NextResponse(null, { status: 404 });
   }
 

@@ -41,6 +41,8 @@ import {
 } from "lucide-react";
 
 import KeepEditDialog from '@/components/app/keep-edit-dialog';
+import { useKeepReaction } from '@/hooks/use-keep-reaction';
+import type { ReactionType } from '@/lib/reaction-schema';
 
 import type { Session } from 'next-auth';
 import { useState, useEffect } from 'react';
@@ -67,6 +69,8 @@ export default function KeepItem({
       photo?: string | null,
       username?: string | null,
     },
+    reactions?: { type: ReactionType }[],
+    _count?: { reactions: number },
   };
   each?: boolean | null;
 }) {
@@ -80,6 +84,16 @@ export default function KeepItem({
   const countView = () => {
     if (keep?.id) navigator.sendBeacon(`/api/keep/${keep.id}/view`);
   };
+  const reaction = useKeepReaction({
+    keepId: keep?.id,
+    signedIn: !!session,
+    initial: {
+      type: keep?.reactions?.[0]?.type ?? null,
+      likes: keep?._count?.reactions ?? 0,
+    },
+  });
+  const isLiked = reaction.type === 'LIKE';
+  const isDisliked = reaction.type === 'DISLIKE';
   const [isDeleted, setIsDeleted] = useState(false);
   const [openDialogEdit, setOpenDialogEdit] = useState(false);
   const [openDialogDelete, setOpenDialogDelete] = useState(false);
@@ -212,18 +226,21 @@ export default function KeepItem({
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end">
               <DropdownMenuItem
-                disabled={isDeleted || isCreator || !session || true}
+                onClick={() => reaction.toggle('LIKE')}
+                disabled={isDeleted || isCreator}
                 className="cursor-pointer"
               >
-                <LucideThumbsUp />
-                Like
+                <LucideThumbsUp className={isLiked ? 'fill-current/25' : ''} />
+                {isLiked ? 'Remove like' : 'Like'}
+                <span className="ml-auto text-xs text-muted-foreground tabular-nums">{reaction.likes}</span>
               </DropdownMenuItem>
               <DropdownMenuItem
-                disabled={isDeleted || isCreator || !session || true}
+                onClick={() => reaction.toggle('DISLIKE')}
+                disabled={isDeleted || isCreator}
                 className="cursor-pointer"
               >
-                <LucideThumbsDown />
-                Hate
+                <LucideThumbsDown className={isDisliked ? 'fill-current/25' : ''} />
+                {isDisliked ? 'Remove dislike' : 'Dislike'}
               </DropdownMenuItem>
               <DropdownMenuItem
                 // onClick={() => onReport(keep?.id ?? 0)}

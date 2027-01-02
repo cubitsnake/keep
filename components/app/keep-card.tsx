@@ -129,7 +129,7 @@ export default function KeepCard() {
                 className="cursor-pointer"
               >
                 <LucideThumbsDown />
-                Hate
+                Dislike
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="cursor-pointer"
