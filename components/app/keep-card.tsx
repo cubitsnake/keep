@@ -23,6 +23,7 @@ import {
   LucideTrash2,
   LucideSquarePen,
   LucideFlag,
+  LucideHash,
   LucideThumbsUp,
   LucideThumbsDown,
   LucideEllipsisVertical,
@@ -130,6 +131,12 @@ export default function KeepCard() {
               >
                 <LucideThumbsDown />
                 Dislike
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="cursor-pointer"
+              >
+                <LucideHash />
+                Hashtags
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="cursor-pointer"

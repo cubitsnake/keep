@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { httpUrl } from '@/lib/http-url';
+import { tagNamesSchema } from '@/lib/tag';
 
 // Shared by the API and the edit form, so the form rejects what the API would.
 export const keepSchema = z.object({
@@ -14,6 +15,8 @@ export const createKeepSchema = keepSchema.extend({
   description: keepSchema.shape.description.optional().default(''),
   image: keepSchema.shape.image.optional().default(''),
   isPublic: keepSchema.shape.isPublic.optional().default(true),
+  tags: tagNamesSchema.optional().default([]),
+  tagsPublic: z.boolean().optional().default(true),
 }).strict();
 
 // Every field is required: an omitted one must not silently blank the stored value.

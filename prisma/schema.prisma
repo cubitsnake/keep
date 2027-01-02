@@ -33,6 +33,7 @@ model User {
   Keeps     Keep[]
   reactions Reaction[]
   reports   Report[]
+  keepTags  KeepTag[]
 }
 
 model Account {
@@ -109,6 +110,7 @@ model Keep {
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   reactions Reaction[]
   reports   Report[]
+  tags      KeepTag[]
 
   @@index([userId])
 }
@@ -163,4 +165,30 @@ model Report {
 
   @@unique([keepId, reporterId])
   @@index([reporterId])
+}
+
+model Tag {
+  id    Int       @id @default(autoincrement())
+  // Normalized, without the #
+  name  String    @unique
+  keeps KeepTag[]
+}
+
+// A hashtag that someone put on a bookmark, their own or not
+model KeepTag {
+  keepId   Int
+  userId   String
+  tagId    Int
+  // Only ever true when userId is the author of the bookmark
+  isPublic Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  keep Keep @relation(fields: [keepId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([keepId, userId, tagId])
+  @@index([userId, tagId])
+  @@index([tagId])
 }

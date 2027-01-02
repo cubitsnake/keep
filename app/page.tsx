@@ -7,6 +7,7 @@ import KeepWrap from "@/components/app/keep-wrap";
 import { auth } from "@/auth";
 import { SessionProvider } from "next-auth/react";
 import { normalizePage, normalizeQuery } from '@/lib/pagination';
+import { readTagParam } from '@/lib/tag';
 // import { PrismaClient } from '@/prisma/client';
 // const prisma = new PrismaClient();
 
@@ -14,12 +15,14 @@ export default async function Home(props: {
   searchParams?: Promise<{
     query?: string;
     page?: string;
+    tag?: string | string[];
   }>;
 }) {
   const session = await auth();
   const search = await props.searchParams;
   const query = normalizeQuery(search?.query);
   const page = normalizePage(search?.page);
+  const tag = readTagParam(search?.tag);
 
   return (
     <>
@@ -35,6 +38,7 @@ export default async function Home(props: {
               <KeepWrap 
                 session={session}
                 query={query}
+                tag={tag}
                 page={page}
                 itemsCount={12}
                 pagesCount={2}

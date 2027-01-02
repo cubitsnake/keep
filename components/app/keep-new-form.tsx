@@ -7,10 +7,12 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import KeepFields from "@/components/app/keep-fields";
+import TagFields from "@/components/app/tag-fields";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { keepSchema, type KeepValues } from "@/lib/keep-schema";
+import { addTypedTags, tagDraft } from "@/lib/tag-draft";
 
 const isHttp = (url: string) => /^https?:\/\//i.test(url);
 
@@ -36,6 +38,8 @@ export default function KeepNewForm({
     },
   });
   const { setValue } = form;
+  const [draft, setDraft] = useState(tagDraft());
+  const [tagsPublic, setTagsPublic] = useState(true);
   const [isFetching, setIsFetching] = useState(isHttp(initialUrl));
   const isPending = isFetching || form.formState.isSubmitting;
 
@@ -72,13 +76,17 @@ export default function KeepNewForm({
   }
 
   async function onSubmit(data: KeepValues) {
+    const finished = addTypedTags(draft);
+    setDraft(finished);
+    if (finished.error) return;
+    const { tags } = finished;
     try {
       const res = await fetch('/api/keep', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, tags, tagsPublic }),
       });
       const result = await res.json();
       if (res.ok) {
@@ -103,6 +111,12 @@ export default function KeepNewForm({
           autoFocus={autoFocus}
           urlReadOnly={isFetching}
           onUrlPaste={onUrlPaste}
+        />
+        <TagFields
+          draft={draft}
+          onDraftChange={setDraft}
+          isPublic={tagsPublic}
+          onPublicChange={setTagsPublic}
         />
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           {cancel}

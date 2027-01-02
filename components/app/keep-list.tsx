@@ -30,6 +30,7 @@ export default function KeepList({
     },
     reactions?: { type: ReactionType }[],
     reports?: { id: number }[],
+    tags?: { userId: string, isPublic: boolean, tag: { name: string } }[],
     _count?: { reactions: number },
   }[]>;
 }) {
