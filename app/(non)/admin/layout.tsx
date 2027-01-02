@@ -1,3 +1,5 @@
+import { cookies } from "next/headers"
+
 import { AppSidebar } from "@/components/non/admin/app-sidebar"
 import { SiteHeader } from "@/components/non/admin/site-header"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -12,8 +14,11 @@ export default async function AdminLayout({
   const admin = await requireAdmin();
   const openReports = await prisma.report.count({ where: { status: 'OPEN' } });
 
+  // The sidebar saves this when it is opened or closed.
+  const isSidebarOpen = (await cookies()).get('sidebar_state')?.value !== 'false';
+
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={isSidebarOpen}>
       <AppSidebar
         variant="inset"
         openReports={openReports}

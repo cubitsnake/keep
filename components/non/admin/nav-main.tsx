@@ -32,7 +32,8 @@ export function NavMain({
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
-                tooltip={item.title}
+                // The badge is hidden while the sidebar shows only icons.
+                tooltip={item.badge ? `${item.title} (${item.badge})` : item.title}
                 isActive={pathname === item.url}
                 render={<Link href={item.url} />}
               >
