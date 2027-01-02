@@ -32,6 +32,7 @@ model User {
   username  String?
   Keeps     Keep[]
   reactions Reaction[]
+  reports   Report[]
 }
 
 model Account {
@@ -106,6 +107,7 @@ model Keep {
 
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   reactions Reaction[]
+  reports   Report[]
 }
 
 enum ReactionType {
@@ -127,4 +129,35 @@ model Reaction {
 
   @@id([keepId, userId])
   @@index([userId])
+}
+
+enum ReportReason {
+  SPAM
+  INAPPROPRIATE
+  MALICIOUS
+  COPYRIGHT
+  OTHER
+}
+
+// Outlives the bookmark and the reporter, so the evidence stays
+model Report {
+  id         Int          @id @default(autoincrement())
+  keepId     Int?
+  reporterId String?
+  reason     ReportReason
+  detail     String?
+
+  // What the bookmark said when it was reported
+  keepTitle       String?
+  keepDescription String?
+  keepUrl         String?
+  keepImage       String?
+
+  createdAt DateTime @default(now())
+
+  keep     Keep? @relation(fields: [keepId], references: [id], onDelete: SetNull)
+  reporter User? @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@unique([keepId, reporterId])
+  @@index([reporterId])
 }

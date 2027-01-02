@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { signIn } from 'next-auth/react';
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cssUrl } from "@/lib/css-url";
@@ -41,6 +42,7 @@ import {
 } from "lucide-react";
 
 import KeepEditDialog from '@/components/app/keep-edit-dialog';
+import KeepReportDialog from '@/components/app/keep-report-dialog';
 import { useKeepReaction } from '@/hooks/use-keep-reaction';
 import type { ReactionType } from '@/lib/reaction-schema';
 
@@ -70,6 +72,7 @@ export default function KeepItem({
       username?: string | null,
     },
     reactions?: { type: ReactionType }[],
+    reports?: { id: number }[],
     _count?: { reactions: number },
   };
   each?: boolean | null;
@@ -94,6 +97,7 @@ export default function KeepItem({
   });
   const isLiked = reaction.type === 'LIKE';
   const isDisliked = reaction.type === 'DISLIKE';
+  const [isReported, setIsReported] = useState(!!keep?.reports?.length);
   const [isDeleted, setIsDeleted] = useState(false);
   const [openDialogEdit, setOpenDialogEdit] = useState(false);
   const [openDialogDelete, setOpenDialogDelete] = useState(false);
@@ -118,20 +122,6 @@ export default function KeepItem({
       } else {
         toast.error("Failed to delete Keep.", {
           description: `[${res.status}][${res.statusText}] ${result.error}`,
-        });
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  }
-
-  async function onReport(id: number) {
-    try {
-      if (false) {
-        console.log(id);
-      } else {
-        toast.error("Failed to report Keep.", {
-          description: `Sorry, still in development.`,
         });
       }
     } catch (error) {
@@ -243,13 +233,12 @@ export default function KeepItem({
                 {isDisliked ? 'Remove dislike' : 'Dislike'}
               </DropdownMenuItem>
               <DropdownMenuItem
-                // onClick={() => onReport(keep?.id ?? 0)}
-                onClick={() => setOpenDialogReport(true)}
-                disabled={isDeleted || isCreator || !session || true}
+                onClick={() => session ? setOpenDialogReport(true) : signIn()}
+                disabled={isDeleted || isCreator || isReported}
                 className="cursor-pointer"
               >
                 <LucideFlag />
-                Report
+                {isReported ? 'Reported' : 'Report'}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -274,6 +263,14 @@ export default function KeepItem({
           {keep && (
             <KeepEditDialog keep={keep} open={openDialogEdit} onOpenChange={setOpenDialogEdit} />
           )}
+          {keep?.id && (
+            <KeepReportDialog
+              keepId={keep.id}
+              open={openDialogReport}
+              onOpenChange={setOpenDialogReport}
+              onReported={() => setIsReported(true)}
+            />
+          )}
           <AlertDialog open={openDialogDelete} onOpenChange={setOpenDialogDelete}>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -286,25 +283,6 @@ export default function KeepItem({
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction onClick={() => onDelete(keep?.id ?? 0)}>
-                  Continue
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-          <AlertDialog open={openDialogReport} onOpenChange={setOpenDialogReport}>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Thanks for looking out for our 
-                  by reporting things that break the rules. 
-                  Let us know what&apos;s happening, 
-                  and we&apos;ll look into it. 
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={() => onReport(keep?.id ?? 0)}>
                   Continue
                 </AlertDialogAction>
               </AlertDialogFooter>
