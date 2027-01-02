@@ -36,7 +36,7 @@ export default async function Auth() {
               className="cursor-pointer"
               render={<div className="avatar" style={{ backgroundImage: cssUrl(session?.user?.photo, '/pfimg.svg') }} />}
             />
-            <DropdownMenuContent className="w-42" align="end" sideOffset={10}>
+            <DropdownMenuContent className="w-38" align="end" sideOffset={10}>
               <DropdownMenuLabel className="cursor-default">
                 My Account
               </DropdownMenuLabel>
@@ -60,7 +60,7 @@ export default async function Auth() {
                     render={<Link href="/admin" className="cursor-pointer" />}
                   >
                     <LucideShield />
-                    Administrator
+                    Admin
                   </DropdownMenuItem>
                 )}
               </DropdownMenuGroup>

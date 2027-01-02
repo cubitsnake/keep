@@ -30,6 +30,7 @@ export default async function AdminUsers(props: {
       id: true,
       nick: true,
       username: true,
+      email: true,
       role: true,
       createdAt: true,
       _count: { select: { Keeps: true } },
@@ -56,23 +57,28 @@ export default async function AdminUsers(props: {
           <TableHeader className="bg-muted">
             <TableRow>
               <TableHead>User</TableHead>
+              <TableHead>Username</TableHead>
+              <TableHead>Email</TableHead>
               <TableHead>Joined</TableHead>
               <TableHead className="text-right">Bookmarks</TableHead>
-              <TableHead className="text-right">Reports received</TableHead>
+              <TableHead className="w-24 text-right whitespace-normal">Reports received</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.map((user) => (
               <TableRow key={user.id}>
-                <TableCell className="max-w-xs min-w-40">
+                <TableCell className="max-w-xs min-w-32">
                   <div className="flex items-center gap-1.5">
                     <span className="truncate font-medium">{person(user)}</span>
                     {user.role === 'admin' && <Badge variant="secondary">Admin</Badge>}
                   </div>
-                  {user.username && (
-                    <Link href={`/user/${user.username}`} className="text-muted-foreground hover:underline">@{user.username}</Link>
-                  )}
                 </TableCell>
+                <TableCell>
+                  {user.username
+                    ? <Link href={`/user/${user.username}`} className="hover:underline">@{user.username}</Link>
+                    : <span className="text-muted-foreground">Not set</span>}
+                </TableCell>
+                <TableCell className="max-w-64 truncate" title={user.email}>{user.email}</TableCell>
                 <TableCell>{dateTime.format(user.createdAt)}</TableCell>
                 <TableCell className="text-right tabular-nums">{user._count.Keeps.toLocaleString('en-US')}</TableCell>
                 <TableCell className="text-right tabular-nums">{(reports.get(user.id) ?? 0).toLocaleString('en-US')}</TableCell>
