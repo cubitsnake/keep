@@ -6,9 +6,11 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
   remove: vi.fn(),
+  tagIdsFor: vi.fn(),
 }));
 
 vi.mock('@/auth', () => ({ auth: mocks.auth }));
+vi.mock('@/lib/keep-tags', () => ({ tagIdsFor: mocks.tagIdsFor }));
 vi.mock('@/prisma', () => ({
   prisma: {
     keep: {
@@ -33,6 +35,7 @@ describe('/api/keep', () => {
   beforeEach(() => {
     mocks.auth.mockResolvedValue({ user: { id: 'user-1', role: 'member' } });
     mocks.create.mockResolvedValue({});
+    mocks.tagIdsFor.mockResolvedValue([]);
     mocks.update.mockResolvedValue({});
     mocks.remove.mockResolvedValue({});
   });
@@ -88,6 +91,20 @@ describe('/api/keep', () => {
     expect(mocks.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ isPublic: saved }),
     });
+  });
+
+  it('saves hashtags as the author\'s, public unless asked otherwise', async () => {
+    mocks.tagIdsFor.mockResolvedValue([7]);
+    const body = { title: 'Example', url: 'https://example.com', tags: ['#React', 'react'] };
+
+    await POST(request('POST', body));
+    await POST(request('POST', { ...body, tagsPublic: false }));
+
+    expect(mocks.tagIdsFor).toHaveBeenCalledWith(['react']);
+    expect(mocks.create.mock.calls.map(([{ data }]) => data.tags.create)).toEqual([
+      [{ tagId: 7, userId: 'user-1', isPublic: true }],
+      [{ tagId: 7, userId: 'user-1', isPublic: false }],
+    ]);
   });
 
   describe('PUT', () => {

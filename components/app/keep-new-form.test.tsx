@@ -59,8 +59,23 @@ describe('KeepNewForm', () => {
 
     const [url, init] = fetchMock.mock.calls[1];
     expect([url, init.method]).toEqual(['/api/keep', 'POST']);
-    expect(JSON.parse(init.body)).toEqual({ url: 'https://example.com/?a=1', ...metadata, isPublic: true });
+    expect(JSON.parse(init.body)).toEqual({ url: 'https://example.com/?a=1', ...metadata, isPublic: true, tags: [], tagsPublic: true });
     expect(onSaved).toHaveBeenCalledOnce();
+  });
+
+  it('saves a hashtag that was typed without Enter', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json(metadata));
+    fetchMock.mockResolvedValue(Response.json({ tags: [] }));
+    await render('https://example.com');
+    await act(async () => {
+      const field = container.querySelector<HTMLInputElement>('input[list]')!;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, '#React');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await submit();
+
+    const [, init] = fetchMock.mock.calls.find(([url]) => url === '/api/keep')!;
+    expect(JSON.parse(init.body).tags).toEqual(['react']);
   });
 
   it('does not look up a URL that is typed', async () => {

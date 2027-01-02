@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from "@/auth";
 import { prisma } from '@/prisma';
+import { tagIdsFor } from '@/lib/keep-tags';
 import { createKeepSchema, deleteKeepSchema, updateKeepSchema } from '@/lib/keep-schema';
 
 export async function GET() {
@@ -28,7 +29,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid bookmark data.' }, { status: 400 });
     }
 
-    await prisma.keep.create({ data: { ...parsed.data, userId: session.user.id } });
+    const userId = session.user.id;
+    const { tags, tagsPublic, ...data } = parsed.data;
+    const tagIds = await tagIdsFor(tags);
+
+    await prisma.keep.create({
+      data: {
+        ...data,
+        userId,
+        tags: { create: tagIds.map((tagId) => ({ tagId, userId, isPublic: tagsPublic })) },
+      },
+    });
 
     return NextResponse.json(
       { message: 'Keep created successfully.' },

@@ -38,6 +38,7 @@ import {
   LucideTrash2,
   LucideSquarePen,
   LucideFlag,
+  LucideHash,
   LucideThumbsUp,
   LucideThumbsDown,
   LucideEllipsisVertical,
@@ -45,6 +46,7 @@ import {
 
 import KeepEditDialog from '@/components/app/keep-edit-dialog';
 import KeepReportDialog from '@/components/app/keep-report-dialog';
+import KeepTagsDialog from '@/components/app/keep-tags-dialog';
 import { useKeepReaction } from '@/hooks/use-keep-reaction';
 import type { ReactionType } from '@/lib/reaction-schema';
 
@@ -76,6 +78,7 @@ export default function KeepItem({
     },
     reactions?: { type: ReactionType }[],
     reports?: { id: number }[],
+    tags?: { userId: string, isPublic: boolean, tag: { name: string } }[],
     _count?: { reactions: number },
   };
   each?: boolean | null;
@@ -109,6 +112,17 @@ export default function KeepItem({
   const [openDialogEdit, setOpenDialogEdit] = useState(false);
   const [openDialogDelete, setOpenDialogDelete] = useState(false);
   const [openDialogReport, setOpenDialogReport] = useState(false);
+  const [openDialogTags, setOpenDialogTags] = useState(false);
+
+  const tags = keep?.tags ?? [];
+  const myTags = tags
+    .filter(({ userId }) => userId === session?.user?.id)
+    .map(({ isPublic, tag }) => ({ name: tag.name, isPublic }));
+  // The author and the viewer can both have used the same one. Show it once.
+  const shownTags = new Map<string, boolean>();
+  for (const { isPublic, tag } of tags) {
+    shownTags.set(tag.name, isPublic || !!shownTags.get(tag.name));
+  }
 
   useEffect(() => {
   }, []);
@@ -200,6 +214,23 @@ export default function KeepItem({
         <div className="text-sm/4 text-muted-foreground line-clamp-5">
           {keep?.description ?? ''}
         </div>
+        {shownTags.size > 0 && (
+          <ul aria-label="Hashtags" className="mt-3 flex flex-wrap gap-1.5">
+            {[...shownTags].map(([name, isPublic]) => (
+              <li key={name} className="flex max-w-full">
+                <Badge
+                  variant="outline"
+                  className="max-w-full text-muted-foreground"
+                  title={isPublic ? undefined : 'Only you can see this hashtag'}
+                  render={<Link href={`?tag=${encodeURIComponent(name)}`} />}
+                >
+                  {!isPublic && <LucideLock aria-label="Private" />}
+                  <span className="truncate">#{name}</span>
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
       </CardContent>
       <CardFooter className="mt-auto">
         <hr className="w-full my-2" />
@@ -246,6 +277,14 @@ export default function KeepItem({
                 {isDisliked ? 'Remove dislike' : 'Dislike'}
               </DropdownMenuItem>
               <DropdownMenuItem
+                onClick={() => session ? setOpenDialogTags(true) : signIn()}
+                disabled={isDeleted}
+                className="cursor-pointer"
+              >
+                <LucideHash />
+                Hashtags
+              </DropdownMenuItem>
+              <DropdownMenuItem
                 onClick={() => session ? setOpenDialogReport(true) : signIn()}
                 disabled={isDeleted || isCreator || isReported}
                 className="cursor-pointer"
@@ -275,6 +314,15 @@ export default function KeepItem({
           </DropdownMenu>
           {keep && (
             <KeepEditDialog keep={keep} open={openDialogEdit} onOpenChange={setOpenDialogEdit} />
+          )}
+          {keep?.id && (
+            <KeepTagsDialog
+              keepId={keep.id}
+              isAuthor={isCreator}
+              tags={myTags}
+              open={openDialogTags}
+              onOpenChange={setOpenDialogTags}
+            />
           )}
           {keep?.id && (
             <KeepReportDialog
