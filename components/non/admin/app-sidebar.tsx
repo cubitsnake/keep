@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import * as React from "react"
 import {
-  ArrowLeftIcon,
   BookmarkIcon,
   FlagIcon,
   LayoutDashboardIcon,
@@ -11,7 +10,6 @@ import {
 } from "lucide-react"
 
 import { NavMain } from "@/components/non/admin/nav-main"
-import { NavSecondary } from "@/components/non/admin/nav-secondary"
 import { NavUser } from "@/components/non/admin/nav-user"
 import {
   Sidebar,
@@ -32,15 +30,12 @@ export function AppSidebar({
   openReports: number
 }) {
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              className="data-[slot=sidebar-menu-button]:!p-1.5"
-              render={<Link href="/admin" />}
-            >
-              <BookmarkIcon className="h-5 w-5" />
+            <SidebarMenuButton render={<Link href="/admin" />}>
+              <BookmarkIcon />
               <span className="text-base font-semibold">KEEP Admin</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -50,14 +45,10 @@ export function AppSidebar({
         <NavMain
           items={[
             { title: "Dashboard", url: "/admin", icon: LayoutDashboardIcon },
-            { title: "Reports", url: "/admin/reports", icon: FlagIcon, badge: openReports },
-            { title: "Bookmarks", url: "/admin/keeps", icon: BookmarkIcon },
             { title: "Users", url: "/admin/users", icon: UsersIcon },
+            { title: "Bookmarks", url: "/admin/keeps", icon: BookmarkIcon },
+            { title: "Reports", url: "/admin/reports", icon: FlagIcon, badge: openReports },
           ]}
-        />
-        <NavSecondary
-          className="mt-auto"
-          items={[{ title: "Back to KEEP", url: "/", icon: ArrowLeftIcon }]}
         />
       </SidebarContent>
       <SidebarFooter>
