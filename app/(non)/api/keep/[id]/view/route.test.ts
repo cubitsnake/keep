@@ -41,7 +41,7 @@ describe('POST /api/keep/[id]/view', () => {
     });
   });
 
-  it.each(['abc', '0', '-1', '1.5', '', '1e3', '99999999999999999999'])(
+  it.each(['abc', '0', '-1', '1.5', '', '1e3', '2147483648', '99999999999999999999'])(
     'rejects the invalid ID %s',
     async (id) => {
       const response = await count(id);

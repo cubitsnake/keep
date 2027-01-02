@@ -66,6 +66,15 @@ export default async function KeepWrap(props: {
           username: username ? false : true,
         },
       },
+      // Only the viewer's own. An undefined ID would match everyone's reactions.
+      reactions: {
+        select: { type: true },
+        where: { userId: session?.user?.id ?? '' },
+      },
+      // Likes are public. Dislikes are not, so never send their count.
+      _count: {
+        select: { reactions: { where: { type: 'LIKE' } } },
+      },
     },
     where: {
       AND: [

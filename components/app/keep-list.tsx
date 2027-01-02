@@ -5,6 +5,7 @@ import { use } from 'react';
 import type { Session } from 'next-auth';
 
 import KeepItem from '@/components/app/keep-item';
+import type { ReactionType } from '@/lib/reaction-schema';
 
 export default function KeepList({
   session,
@@ -26,6 +27,8 @@ export default function KeepList({
       photo?: string | null,
       username?: string | null,
     },
+    reactions?: { type: ReactionType }[],
+    _count?: { reactions: number },
   }[]>;
 }) {
   const data = use(keeps);
