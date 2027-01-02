@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import ReportActions from '@/components/non/admin/report-actions';
+import Pager, { clampPage, PAGE_SIZE } from '@/components/non/admin/pager';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,23 +13,15 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { requireAdmin } from '@/lib/admin';
+import { dateTime, person, reasonLabel } from '@/lib/admin-format';
 import { normalizePage } from '@/lib/pagination';
-import { REPORT_REASONS } from '@/lib/report-schema';
 import { prisma } from '@/prisma';
 
-const PAGE_SIZE = 20;
 const TABS = [
   { status: 'OPEN', label: 'Open' },
   { status: 'RESOLVED', label: 'Resolved' },
   { status: 'DISMISSED', label: 'Dismissed' },
 ] as const;
-
-const dateTime = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' });
-const reasonLabel = new Map<string, string>(REPORT_REASONS.map(({ value, label }) => [value, label]));
-
-const person = (user: { nick: string | null; username: string | null } | null) => (
-  user ? user.nick ?? user.username ?? 'noname' : 'Deleted account'
-);
 
 export default async function AdminReports(props: {
   searchParams: Promise<{ status?: string | string[]; page?: string }>;
@@ -36,34 +29,30 @@ export default async function AdminReports(props: {
   await requireAdmin();
   const search = await props.searchParams;
   const { status } = TABS.find((tab) => tab.status.toLowerCase() === search.status) ?? TABS[0];
-  const page = normalizePage(search.page);
-
-  const [total, reports] = await Promise.all([
-    prisma.report.count({ where: { status } }),
-    prisma.report.findMany({
-      where: { status },
-      orderBy: status === 'OPEN' ? [{ createdAt: 'desc' }, { id: 'desc' }] : [{ handledAt: 'desc' }, { id: 'desc' }],
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      include: {
-        reporter: { select: { nick: true, username: true } },
-        handledBy: { select: { nick: true, username: true } },
-        keep: {
-          select: {
-            id: true,
-            title: true,
-            description: true,
-            url: true,
-            isPublic: true,
-            hiddenAt: true,
-            user: { select: { nick: true, username: true } },
-            _count: { select: { reports: true } },
-          },
+  const total = await prisma.report.count({ where: { status } });
+  const page = clampPage(normalizePage(search.page), total);
+  const reports = await prisma.report.findMany({
+    where: { status },
+    orderBy: status === 'OPEN' ? [{ createdAt: 'desc' }, { id: 'desc' }] : [{ handledAt: 'desc' }, { id: 'desc' }],
+    skip: (page - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
+    include: {
+      reporter: { select: { nick: true, username: true } },
+      handledBy: { select: { nick: true, username: true } },
+      keep: {
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          url: true,
+          isPublic: true,
+          hiddenAt: true,
+          user: { select: { nick: true, username: true } },
+          _count: { select: { reports: true } },
         },
       },
-    }),
-  ]);
-  const pages = Math.ceil(total / PAGE_SIZE);
+    },
+  });
   const href = (to: number) => `/admin/reports?status=${status.toLowerCase()}&page=${to}`;
 
   return (
@@ -170,13 +159,7 @@ export default async function AdminReports(props: {
         </Table>
       </div>
 
-      {pages > 1 && (
-        <div className="flex items-center justify-end gap-2 text-sm">
-          {page > 1 && <Button size="sm" variant="outline" nativeButton={false} render={<Link href={href(page - 1)} />}>Previous</Button>}
-          <span className="text-muted-foreground">Page {page} of {pages}</span>
-          {page < pages && <Button size="sm" variant="outline" nativeButton={false} render={<Link href={href(page + 1)} />}>Next</Button>}
-        </div>
-      )}
+      <Pager page={page} total={total} href={href} />
     </div>
   );
 }

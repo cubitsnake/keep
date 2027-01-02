@@ -7,6 +7,7 @@ import {
   BookmarkIcon,
   FlagIcon,
   LayoutDashboardIcon,
+  UsersIcon,
 } from "lucide-react"
 
 import { NavMain } from "@/components/non/admin/nav-main"
@@ -50,6 +51,8 @@ export function AppSidebar({
           items={[
             { title: "Dashboard", url: "/admin", icon: LayoutDashboardIcon },
             { title: "Reports", url: "/admin/reports", icon: FlagIcon, badge: openReports },
+            { title: "Bookmarks", url: "/admin/keeps", icon: BookmarkIcon },
+            { title: "Users", url: "/admin/users", icon: UsersIcon },
           ]}
         />
         <NavSecondary
