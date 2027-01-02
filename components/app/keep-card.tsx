@@ -112,10 +112,6 @@ export default function KeepCard() {
               </div>
             </div>
           </div>
-          <Button variant="ghost" size="sm" disabled className="text-muted-foreground">
-            <LucideThumbsUp />
-            <div className="w-2 h-3 rounded bg-foreground/15"></div>
-          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
               render={<Button variant="link" size="icon" className="focus-visible:ring-0 focus-visible:bg-muted/50" />}
@@ -123,6 +119,12 @@ export default function KeepCard() {
               <LucideEllipsisVertical />
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end">
+              <DropdownMenuItem
+                className="cursor-pointer"
+              >
+                <LucideThumbsUp />
+                Like
+              </DropdownMenuItem>
               <DropdownMenuItem
                 className="cursor-pointer"
               >

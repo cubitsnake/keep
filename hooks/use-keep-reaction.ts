@@ -4,6 +4,9 @@ import { toast } from 'sonner';
 
 import type { ReactionType } from '@/lib/reaction-schema';
 
+// The menu closes on a click, so say what happened.
+const SAVED = { LIKE: 'Liked.', DISLIKE: 'Disliked.' };
+
 type Reaction = { type: ReactionType | null, likes: number };
 
 export function useKeepReaction({
@@ -46,6 +49,7 @@ export function useKeepReaction({
       const result = await res.json();
       if (!res.ok) throw new Error(result.error);
       setReaction({ type: result.type, likes: result.likes });
+      toast.success(type ? SAVED[type] : 'Reaction removed.');
     } catch (error) {
       console.error(error);
       setReaction(previous);

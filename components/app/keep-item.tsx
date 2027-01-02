@@ -218,18 +218,6 @@ export default function KeepItem({
               {new Date(keep?.createdAt ?? '').toUTCString()}
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={`Like, ${reaction.likes}`}
-            aria-pressed={isLiked}
-            disabled={isDeleted || isCreator}
-            onClick={() => reaction.toggle('LIKE')}
-            className="text-muted-foreground tabular-nums aria-pressed:text-blue-500"
-          >
-            <LucideThumbsUp className={isLiked ? 'fill-current/25' : ''} />
-            {reaction.likes}
-          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
               render={<Button variant="link" size="icon" className="focus-visible:ring-0 focus-visible:bg-muted/50" />}
@@ -237,6 +225,15 @@ export default function KeepItem({
               <LucideEllipsisVertical />
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end">
+              <DropdownMenuItem
+                onClick={() => reaction.toggle('LIKE')}
+                disabled={isDeleted || isCreator}
+                className="cursor-pointer"
+              >
+                <LucideThumbsUp className={isLiked ? 'fill-current/25' : ''} />
+                {isLiked ? 'Remove like' : 'Like'}
+                <span className="ml-auto text-xs text-muted-foreground tabular-nums">{reaction.likes}</span>
+              </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => reaction.toggle('DISLIKE')}
                 disabled={isDeleted || isCreator}

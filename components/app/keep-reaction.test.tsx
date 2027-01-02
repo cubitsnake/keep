@@ -4,11 +4,11 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { Session } from 'next-auth';
 
-const mocks = vi.hoisted(() => ({ fetch: vi.fn(), signIn: vi.fn(), toastError: vi.fn() }));
+const mocks = vi.hoisted(() => ({ fetch: vi.fn(), signIn: vi.fn(), toastError: vi.fn(), toastSuccess: vi.fn() }));
 
 vi.mock('next-auth/react', () => ({ signIn: mocks.signIn }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock('sonner', () => ({ toast: { error: mocks.toastError } }));
+vi.mock('sonner', () => ({ toast: { error: mocks.toastError, success: mocks.toastSuccess } }));
 
 import KeepItem from './keep-item';
 
@@ -50,17 +50,26 @@ describe('reacting from KeepItem', () => {
     await act(async () => { root.render(<KeepItem session={viewer} keep={keep} />); });
   }
 
-  const like = () => container.querySelector<HTMLButtonElement>('[aria-label^="Like"]')!;
-  const state = () => [like().textContent, like().getAttribute('aria-pressed')];
+  const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const like = () => items()[0];
   const sent = () => mocks.fetch.mock.calls.map(([url, init]) => [url, init.method, JSON.parse(init.body)]);
 
-  async function clickDislike() {
+  async function openMenu() {
+    if (items().length) return;
     await act(async () => {
       container.querySelector<HTMLElement>('[data-slot="dropdown-menu-trigger"]')!.click();
     });
-    const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-      .find(({ textContent }) => /dislike/i.test(textContent ?? ''))!;
+  }
+
+  async function click(label: string) {
+    await openMenu();
+    const item = items().find(({ textContent }) => textContent?.replace(/\d+$/, '') === label)!;
     await act(async () => { item.click(); });
+  }
+
+  async function labels() {
+    await openMenu();
+    return items().slice(0, 2).map(({ textContent }) => textContent);
   }
 
   it('shows the like at once, then the count from the server', async () => {
@@ -68,35 +77,36 @@ describe('reacting from KeepItem', () => {
     mocks.fetch.mockReturnValue(new Promise((resolve) => { respond = resolve; }));
     await render(session('user-1'));
 
-    await act(async () => { like().click(); });
-    expect(state()).toEqual(['6', 'true']);
+    await click('Like');
+    expect(await labels()).toEqual(['Remove like6', 'Dislike']);
 
     // Ignored until the first request is done.
-    await act(async () => { like().click(); });
+    await click('Remove like');
     expect(sent()).toEqual([['/api/keep/42/reaction', 'PUT', { type: 'LIKE' }]]);
 
     await act(async () => { respond(answer(200, { type: 'LIKE', likes: 9 })); });
-    expect(state()).toEqual(['9', 'true']);
+    expect(await labels()).toEqual(['Remove like9', 'Dislike']);
+    expect(mocks.toastSuccess).toHaveBeenCalledExactlyOnceWith('Liked.');
   });
 
   it('removes a like that is clicked again', async () => {
     mocks.fetch.mockResolvedValue(answer(200, { type: null, likes: 4 }));
     await render(session('user-1'), 'LIKE');
 
-    await act(async () => { like().click(); });
+    await click('Remove like');
 
     expect(sent()[0][2]).toEqual({ type: null });
-    expect(state()).toEqual(['4', 'false']);
+    expect(await labels()).toEqual(['Like4', 'Dislike']);
   });
 
   it('replaces a like with a dislike', async () => {
     mocks.fetch.mockResolvedValue(answer(200, { type: 'DISLIKE', likes: 4 }));
     await render(session('user-1'), 'LIKE');
 
-    await clickDislike();
+    await click('Dislike');
 
     expect(sent()[0][2]).toEqual({ type: 'DISLIKE' });
-    expect(state()).toEqual(['4', 'false']);
+    expect(await labels()).toEqual(['Like4', 'Remove dislike']);
   });
 
   it('puts the previous state back when saving fails', async () => {
@@ -104,16 +114,16 @@ describe('reacting from KeepItem', () => {
     mocks.fetch.mockResolvedValue(answer(500, { error: 'Nope' }));
     await render(session('user-1'));
 
-    await act(async () => { like().click(); });
+    await click('Like');
 
-    expect(state()).toEqual(['5', 'false']);
+    expect(await labels()).toEqual(['Like5', 'Dislike']);
     expect(mocks.toastError).toHaveBeenCalledOnce();
   });
 
   it('sends signed-out visitors to sign in', async () => {
     await render(null);
 
-    await act(async () => { like().click(); });
+    await click('Like');
 
     expect(mocks.signIn).toHaveBeenCalledOnce();
     expect(mocks.fetch).not.toHaveBeenCalled();
@@ -122,7 +132,9 @@ describe('reacting from KeepItem', () => {
   it('shows authors the count without letting them react', async () => {
     await render(session('author-1'));
 
-    expect(like().disabled).toBe(true);
-    expect(like().textContent).toBe('5');
+    await openMenu();
+
+    expect(like().getAttribute('aria-disabled')).toBe('true');
+    expect(like().textContent).toBe('Like5');
   });
 });
