@@ -28,6 +28,7 @@ export default function KeepList({
       username?: string | null,
     },
     reactions?: { type: ReactionType }[],
+    reports?: { id: number }[],
     _count?: { reactions: number },
   }[]>;
 }) {
