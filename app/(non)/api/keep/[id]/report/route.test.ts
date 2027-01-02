@@ -73,6 +73,15 @@ describe('POST /api/keep/[id]/report', () => {
     expect(mocks.create).not.toHaveBeenCalled();
   });
 
+  it('looks only among the bookmarks the user can see', async () => {
+    await report(spam);
+
+    expect(mocks.findUnique.mock.calls[0][0].where).toEqual({
+      id: 42,
+      OR: [{ isPublic: true }, { userId: 'user-1' }],
+    });
+  });
+
   it('answers 404 for an invalid ID or a missing bookmark', async () => {
     expect((await report(spam, 'abc')).status).toBe(404);
     mocks.findUnique.mockResolvedValue(null);

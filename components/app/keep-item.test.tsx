@@ -37,6 +37,15 @@ describe('KeepItem markup', () => {
     expect(markup).toContain(`url=${encodeURIComponent(keep.url)}`);
   });
 
+  it('marks a private bookmark and keeps its full URL from the favicon service', () => {
+    const markup = markupOf({ keep: { ...keep, isPublic: false } });
+
+    expect(markup).toContain('Private');
+    expect(markup).toContain(`url=${encodeURIComponent('https://example.com')}`);
+    expect(markup).not.toContain(encodeURIComponent(keep.url));
+    expect(markupOf({ keep: { ...keep, isPublic: true } })).not.toContain('Private');
+  });
+
   it('renders no link when the bookmark has no URL', () => {
     const markup = markupOf({ keep: { ...keep, url: null } });
 

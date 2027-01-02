@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { signIn } from 'next-auth/react';
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cssUrl } from "@/lib/css-url";
 import {
@@ -32,6 +33,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   LucideImageOff,
+  LucideLock,
   LucideEarth,
   LucideTrash2,
   LucideSquarePen,
@@ -63,6 +65,7 @@ export default function KeepItem({
     description?: string | null,
     url?: string | null,
     image?: string | null,
+    isPublic?: boolean,
     views?: number | null,
     createdAt?: Date | null,
     updatedAt?: Date | null,
@@ -97,6 +100,10 @@ export default function KeepItem({
   });
   const isLiked = reaction.type === 'LIKE';
   const isDisliked = reaction.type === 'DISLIKE';
+  // The icon comes from Google, which has no business knowing a private address.
+  const faviconPage = keep?.url
+    ? keep.isPublic === false ? new URL(keep.url).origin : keep.url
+    : '';
   const [isReported, setIsReported] = useState(!!keep?.reports?.length);
   const [isDeleted, setIsDeleted] = useState(false);
   const [openDialogEdit, setOpenDialogEdit] = useState(false);
@@ -134,6 +141,12 @@ export default function KeepItem({
       <CardHeader className="pt-0">
         <div className="relative aspect-video overflow-hidden rounded-md flex flex-col justify-center items-center bg-zinc-200 dark:bg-zinc-950">
           <div className={`absolute top-0 right-0 bottom-0 left-0 bg-no-repeat bg-cover bg-center transition-transform ease-in-out duration-250 group-hover:scale-125`} style={{ backgroundImage: cssUrl(keep?.image) }}></div>
+          {keep?.isPublic === false && (
+            <Badge variant="secondary" className="absolute top-2 left-2 z-1">
+              <LucideLock />
+              Private
+            </Badge>
+          )}
           <LucideImageOff className="text-muted-foreground/25" />
         </div>
       </CardHeader>
@@ -159,7 +172,7 @@ export default function KeepItem({
         <CardDescription className="overflow-hidden">
           <div className="flex justify-start items-center gap-2">
             <div className="flex-none relative size-5 overflow-hidden flex flex-col justify-center items-center">
-              <div className={`absolute top-0 right-0 bottom-0 left-0 bg-no-repeat bg-cover bg-center`} style={{ backgroundImage: cssUrl(`https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=${encodeURIComponent(keep?.url ?? '')}`) }}></div>
+              <div className={`absolute top-0 right-0 bottom-0 left-0 bg-no-repeat bg-cover bg-center`} style={{ backgroundImage: cssUrl(`https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=${encodeURIComponent(faviconPage)}`) }}></div>
               <LucideEarth size={20} className="opacity-0" />
             </div>
             <div className="flex-1 min-w-0">

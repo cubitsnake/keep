@@ -7,11 +7,13 @@ export const keepSchema = z.object({
   description: z.string().trim().max(5000),
   url: httpUrl,
   image: z.union([httpUrl, z.literal('')], 'Invalid image URL.'),
+  isPublic: z.boolean(),
 });
 
 export const createKeepSchema = keepSchema.extend({
   description: keepSchema.shape.description.optional().default(''),
   image: keepSchema.shape.image.optional().default(''),
+  isPublic: keepSchema.shape.isPublic.optional().default(true),
 }).strict();
 
 // Every field is required: an omitted one must not silently blank the stored value.

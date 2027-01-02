@@ -32,6 +32,7 @@ export default function KeepNewForm({
       title: '',
       description: '',
       image: '',
+      isPublic: true,
     },
   });
   const { setValue } = form;

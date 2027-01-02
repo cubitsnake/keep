@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { auth } from "@/auth";
 import { parseKeepId } from '@/lib/keep-id';
+import { visibleTo } from '@/lib/keep-visibility';
 import { reactionSchema } from '@/lib/reaction-schema';
 import { prisma } from '@/prisma';
 
@@ -31,7 +32,7 @@ export async function PUT(request: Request, { params }: Props) {
   try {
     const keep = await prisma.keep.findUnique({
       select: { userId: true },
-      where: { id: keepId },
+      where: { id: keepId, ...visibleTo(userId) },
     });
     if (!keep) return notFound();
     if (keep.userId === userId) {
