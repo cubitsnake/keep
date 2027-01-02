@@ -8,6 +8,8 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 const TITLES: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/reports": "Reports",
+  "/admin/keeps": "Bookmarks",
+  "/admin/users": "Users",
 }
 
 export function SiteHeader() {
