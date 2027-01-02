@@ -5,11 +5,13 @@ import type { Control } from "react-hook-form";
 
 import {
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { KeepValues } from "@/lib/keep-schema";
@@ -90,6 +92,23 @@ export default function KeepFields({
               <Input placeholder="Image" {...field} />
             </FormControl>
             <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="isPublic"
+        render={({ field: { value, onChange, ...field } }) => (
+          <FormItem className="flex items-center justify-between gap-4">
+            <div className="grid gap-1">
+              <FormLabel>Public</FormLabel>
+              <FormDescription>
+                {value ? 'Everyone can see this bookmark.' : 'Only you can see this bookmark.'}
+              </FormDescription>
+            </div>
+            <FormControl>
+              <Switch checked={value} onCheckedChange={onChange} {...field} />
+            </FormControl>
           </FormItem>
         )}
       />

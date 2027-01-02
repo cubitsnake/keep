@@ -82,6 +82,15 @@ describe('PUT /api/keep/[id]/reaction', () => {
     },
   );
 
+  it('looks only among the bookmarks the user can see', async () => {
+    await react({ type: 'LIKE' });
+
+    expect(mocks.findUnique.mock.calls[0][0].where).toEqual({
+      id: 42,
+      OR: [{ isPublic: true }, { userId: 'user-1' }],
+    });
+  });
+
   it('answers 404 for an invalid ID or a missing bookmark', async () => {
     expect((await react({ type: 'LIKE' }, 'abc')).status).toBe(404);
     mocks.findUnique.mockResolvedValue(null);

@@ -26,6 +26,8 @@ describe('editing from KeepItem', () => {
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('fetch', mocks.fetch);
+    // jsdom has no PointerEvent, which Base UI sends when a switch is clicked.
+    vi.stubGlobal('PointerEvent', MouseEvent);
     // jsdom's selector engine recurses for seconds on :modal, which Base UI asks
     // about when positioning the menu. jsdom has no top layer, so nothing matches.
     const matches = Element.prototype.matches;
@@ -100,9 +102,20 @@ describe('editing from KeepItem', () => {
       url: 'https://example.com/',
       description: 'Example description',
       image: '',
+      isPublic: true,
     });
     expect(mocks.refresh).toHaveBeenCalledOnce();
     expect(document.querySelector('form')).toBeNull();
+  });
+
+  it('makes a bookmark private', async () => {
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ message: 'Saved' })));
+    await openDialog();
+    await act(async () => { document.querySelector<HTMLElement>('form [role="switch"]')!.click(); });
+    expect(document.body.textContent).toContain('Only you can see this bookmark.');
+    await submit();
+
+    expect(JSON.parse(mocks.fetch.mock.calls[0][1].body).isPublic).toBe(false);
   });
 
   it('shows a validation error without calling the API', async () => {

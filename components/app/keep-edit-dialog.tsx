@@ -26,6 +26,7 @@ type EditableKeep = {
   description?: string | null,
   url?: string | null,
   image?: string | null,
+  isPublic?: boolean,
 };
 
 export default function KeepEditDialog({
@@ -60,6 +61,7 @@ function KeepEditForm({ keep, onSaved }: { keep: EditableKeep; onSaved: () => vo
       title: keep.title ?? '',
       description: keep.description ?? '',
       image: keep.image ?? '',
+      isPublic: keep.isPublic ?? true,
     },
   });
   const { isSubmitting } = form.formState;

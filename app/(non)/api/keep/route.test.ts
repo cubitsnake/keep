@@ -82,12 +82,21 @@ describe('/api/keep', () => {
     });
   });
 
+  it.each([[undefined, true], [false, false]])('saves isPublic %s as %s', async (isPublic, saved) => {
+    await POST(request('POST', { title: 'Example', url: 'https://example.com', isPublic }));
+
+    expect(mocks.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ isPublic: saved }),
+    });
+  });
+
   describe('PUT', () => {
     const fields = {
       title: 'Edited',
       description: '',
       url: 'https://example.com/edited',
       image: '',
+      isPublic: false,
     };
 
     it('rejects unauthenticated edits', async () => {
@@ -103,7 +112,7 @@ describe('/api/keep', () => {
       ['an unsafe URL', { id: 42, ...fields, url: 'javascript:alert(1)' }],
       ['a mass-assignment field', { id: 42, ...fields, userId: 'user-2' }],
       ['a missing ID', fields],
-      ['an omitted field', { id: 42, title: 'Edited', url: fields.url }],
+      ['an omitted field', { id: 42, ...fields, isPublic: undefined }],
     ])('rejects %s', async (_, body) => {
       const response = await PUT(request('PUT', body));
 

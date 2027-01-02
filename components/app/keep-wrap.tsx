@@ -9,6 +9,7 @@ import type { Session } from 'next-auth';
 import { SessionProvider } from "next-auth/react";
 import { Suspense } from 'react';
 import { prisma } from '@/prisma';
+import { visibleTo } from '@/lib/keep-visibility';
 
 export default async function KeepWrap(props: {
   session?: Session | null;
@@ -26,32 +27,24 @@ export default async function KeepWrap(props: {
   const itemsCount = props.itemsCount || 12;
   const pagesCount = props.pagesCount || 2;
 
+  // Shared, so the count never gives away a bookmark that the list leaves out.
+  const where = {
+    AND: [
+      { user: usermine },
+      visibleTo(session?.user?.id),
+      {
+        OR: [
+          { title: { contains: query } },
+          { description: { contains: query } },
+          { url: { contains: query } },
+        ],
+      },
+    ],
+  };
+
   // don't await the data fetching function
   const totalItems = prisma.keep.count({
-    where: {
-      AND: [
-        {
-          user: usermine,
-        },
-      ],
-      OR: [
-        {
-          title: {
-            contains: `${query}`,
-          },
-        },
-        {
-          description: {
-            contains: `${query}`,
-          },
-        },
-        {
-          url: {
-            contains: `${query}`,
-          },
-        }
-      ],
-    },
+    where,
   });
 
   // don't await the data fetching function
@@ -80,30 +73,7 @@ export default async function KeepWrap(props: {
         select: { reactions: { where: { type: 'LIKE' } } },
       },
     },
-    where: {
-      AND: [
-        {
-          user: usermine,
-        },
-      ],
-      OR: [
-        {
-          title: {
-            contains: `${query}`,
-          },
-        },
-        {
-          description: {
-            contains: `${query}`,
-          },
-        },
-        {
-          url: {
-            contains: `${query}`,
-          },
-        }
-      ],
-    },
+    where,
     orderBy: [
       {
         id: 'desc',

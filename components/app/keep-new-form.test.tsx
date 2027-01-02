@@ -59,7 +59,7 @@ describe('KeepNewForm', () => {
 
     const [url, init] = fetchMock.mock.calls[1];
     expect([url, init.method]).toEqual(['/api/keep', 'POST']);
-    expect(JSON.parse(init.body)).toEqual({ url: 'https://example.com/?a=1', ...metadata });
+    expect(JSON.parse(init.body)).toEqual({ url: 'https://example.com/?a=1', ...metadata, isPublic: true });
     expect(onSaved).toHaveBeenCalledOnce();
   });
 

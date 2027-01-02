@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { parseKeepId } from '@/lib/keep-id';
+import { visibleTo } from '@/lib/keep-visibility';
 import { prisma } from '@/prisma';
 
 type Props = {
@@ -18,11 +19,12 @@ export async function POST(request: Request, { params }: Props) {
 
   try {
     await prisma.keep.update({
-      where: { id },
+      // No session here, so only public bookmarks are counted.
+      where: { id, ...visibleTo() },
       data: { views: { increment: 1 } },
     });
   } catch (error) {
-    // P2025 is Prisma's "record not found": a deleted bookmark, not a fault.
+    // P2025 is Prisma's "record not found": a deleted or private bookmark, not a fault.
     if ((error as { code?: string }).code === 'P2025') {
       return new NextResponse(null, { status: 404 });
     }
