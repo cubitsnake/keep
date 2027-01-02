@@ -85,10 +85,10 @@ export default async function KeepWrap(props: {
       },
     },
     where,
+    // By date, because an import adds bookmarks that were saved long ago.
     orderBy: [
-      {
-        id: 'desc',
-      },
+      { createdAt: 'desc' },
+      { id: 'desc' },
     ],
   });
 

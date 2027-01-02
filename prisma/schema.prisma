@@ -113,6 +113,7 @@ model Keep {
   tags      KeepTag[]
 
   @@index([userId])
+  @@index([createdAt, id])
 }
 
 enum ReactionType {
