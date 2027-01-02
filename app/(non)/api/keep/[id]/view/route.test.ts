@@ -26,7 +26,7 @@ describe('POST /api/keep/[id]/view', () => {
     expect(await response.text()).toBe('');
     expect(mocks.update).toHaveBeenCalledTimes(1);
     expect(mocks.update).toHaveBeenCalledWith({
-      where: { id: 42, OR: [{ isPublic: true }] },
+      where: { id: 42, OR: [{ isPublic: true, hiddenAt: null }] },
       data: { views: { increment: 1 } },
     });
   });
@@ -36,7 +36,7 @@ describe('POST /api/keep/[id]/view', () => {
     await count('7');
 
     expect(mocks.update).toHaveBeenCalledWith({
-      where: { id: 7, OR: [{ isPublic: true }] },
+      where: { id: 7, OR: [{ isPublic: true, hiddenAt: null }] },
       data: { views: { increment: 1 } },
     });
   });

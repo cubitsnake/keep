@@ -1,37 +1,32 @@
-// import Link from 'next/link';
-import { redirect } from 'next/navigation';
-import { auth } from "@/auth";
-
 import { AppSidebar } from "@/components/non/admin/app-sidebar"
 import { SiteHeader } from "@/components/non/admin/site-header"
-import { SiteFooter } from "@/components/non/admin/site-footer"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { requireAdmin } from '@/lib/admin';
+import { prisma } from '@/prisma';
 
 export default async function AdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth();
-  if (session?.user?.role !== 'admin') {
-    redirect('/');
-    return <main className="central">Oops!</main>;
-  }
+  const admin = await requireAdmin();
+  const openReports = await prisma.report.count({ where: { status: 'OPEN' } });
 
   return (
-    <>
-      <main>
-        <SidebarProvider>
-          <AppSidebar variant="inset" />
-          <SidebarInset>
-            <SiteHeader />
-            <div>
-              {children}
-            </div>
-            <SiteFooter />
-          </SidebarInset>
-        </SidebarProvider>
-      </main>
-    </>
+    <SidebarProvider>
+      <AppSidebar
+        variant="inset"
+        openReports={openReports}
+        user={{
+          name: admin.nick ?? admin.name ?? 'Admin',
+          email: admin.email ?? '',
+          avatar: admin.photo ?? '',
+        }}
+      />
+      <SidebarInset className="min-w-0">
+        <SiteHeader />
+        {children}
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
